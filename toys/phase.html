@@ -1,0 +1,2638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Phase Portrait Lab | Accessible Differential Equations Dashboard</title>
+
+    <style>
+        :root {
+            --purdue-gold: #ceb888;
+            --purdue-gold-dark: #9d844d;
+            --purdue-black: #000000;
+            --bg: #f2f2f2;
+            --surface: #ffffff;
+            --border: #d1d5db;
+            --text-main: #111827;
+            --text-muted: #4b4f57;
+            --accent-light: #f5efe9;
+            --error-bg: #fef2f2;
+            --error-border: #dc2626;
+            --error-text: #991b1b;
+            --target-size: 34px;
+        }
+
+        @media (pointer: coarse) {
+            :root {
+                --target-size: 44px;
+            }
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--text-main);
+            min-block-size: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow-wrap: break-word;
+        }
+
+        @media (min-width: 960px) and (min-height: 620px) {
+            body {
+                block-size: 100dvh;
+                overflow: hidden;
+            }
+        }
+
+        header {
+            padding-block: 0.55rem;
+            padding-inline: max(1rem, env(safe-area-inset-left, 0px)) max(1rem, env(safe-area-inset-right, 0px));
+            padding-top: max(0.55rem, env(safe-area-inset-top, 0px));
+            background: var(--purdue-black);
+            border-bottom: 4px solid var(--purdue-gold);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem 1rem;
+        }
+
+        header h1 {
+            font-size: clamp(1.08rem, 0.95rem + 0.5vw, 1.32rem);
+            margin: 0;
+            color: var(--purdue-gold);
+            text-wrap: balance;
+        }
+
+        header p {
+            font-size: 0.8rem;
+            margin: 0;
+            color: #e5e7eb;
+        }
+
+        .header-legend {
+            display: flex;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+            font-size: 0.76rem;
+            color: #f3f4f6;
+            align-items: center;
+        }
+
+        .legend-swatch {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .dashboard {
+            display: flex;
+            flex: 1;
+            min-block-size: 0;
+        }
+
+        .controls-sidebar {
+            width: 375px;
+            flex-shrink: 0;
+            background: var(--surface);
+            border-right: 1px solid #dfd9cc;
+            padding: 0.8rem 0.95rem;
+            padding-left: max(0.95rem, env(safe-area-inset-left, 0px));
+            padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            overflow-y: auto;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .eqn-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+        }
+
+        label, legend {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        fieldset {
+            border: 1px solid #e5e0d5;
+            border-radius: 8px;
+            padding: 0.45rem 0.6rem 0.55rem;
+            margin: 0;
+            background: #faf9f6;
+        }
+
+        legend {
+            padding: 0 0.3rem;
+        }
+
+        /* Accessible Collapsible Disclosures (<details> / <summary>) */
+        details.settings-group {
+            border: 1px solid #dfd9cc;
+            border-radius: 8px;
+            background: #faf9f6;
+            padding: 0.35rem 0.6rem;
+        }
+
+        details.settings-group.param-group {
+            background: var(--accent-light);
+        }
+
+        details.settings-group > summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5ch;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+            min-block-size: var(--target-size);
+            user-select: none;
+        }
+
+        details.settings-group > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details.settings-group > summary::before {
+            content: "";
+            inline-size: 0.95em;
+            block-size: 0.95em;
+            flex-shrink: 0;
+            background-color: currentColor;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='black'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E") no-repeat center / contain;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='black'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E") no-repeat center / contain;
+            rotate: -90deg;
+        }
+
+        details.settings-group[open] > summary::before {
+            rotate: 0deg;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            details.settings-group > summary::before {
+                transition: rotate 0.18s ease;
+            }
+            details.settings-group::details-content {
+                interpolate-size: allow-keywords;
+                overflow: clip;
+                contain: layout;
+                transition: block-size 0.22s ease-in-out, content-visibility 0.22s ease-in-out, display 0.22s ease-in-out;
+                transition-behavior: allow-discrete;
+            }
+            details.settings-group:not([open])::details-content {
+                block-size: 0;
+            }
+        }
+
+        .details-body {
+            padding-top: 0.45rem;
+            padding-bottom: 0.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        /* Bifurcation Parameter Sliders */
+        .slider-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .slider-row {
+            display: grid;
+            grid-template-columns: 1.4rem 1fr 4.6rem;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .slider-row label {
+            font-weight: 700;
+            font-size: 0.82rem;
+            text-align: center;
+        }
+
+        input[type="range"] {
+            padding: 0;
+            border: none;
+            background: transparent;
+            accent-color: var(--purdue-black);
+            cursor: pointer;
+            min-block-size: var(--target-size);
+        }
+
+        .mini-field {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-inline-size: 0;
+        }
+
+        .mini-field label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        input:not([type="range"]), select {
+            padding: 5px 8px;
+            border: 1.5px solid #9ca3af;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: max(0.875rem, 16px); /* Prevents iOS auto-zoom on focus */
+            width: 100%;
+            min-block-size: var(--target-size);
+            background: #fff;
+            color: var(--text-main);
+        }
+
+        @media (pointer: fine) {
+            input:not([type="range"]), select {
+                font-size: 0.84rem;
+            }
+        }
+
+        .bounds-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px 8px;
+        }
+
+        .ic-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 6px;
+            align-items: end;
+        }
+
+        .viz-area {
+            flex: 1;
+            min-inline-size: 0;
+            padding: 0.9rem 1rem;
+            padding-right: max(1rem, env(safe-area-inset-right, 0px));
+            padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            background: var(--bg);
+            overflow-y: auto;
+            align-items: center;
+            container-type: inline-size;
+        }
+
+        .canvas-card {
+            background: var(--surface);
+            padding: 0.7rem 0.85rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            position: relative;
+            width: min(100%, 800px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.45rem;
+        }
+
+        .card-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            min-inline-size: 0;
+        }
+
+        .card-hint {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+        }
+
+        .canvas-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .mode-group {
+            display: inline-flex;
+            border: 1.5px solid var(--purdue-black);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-right: 4px;
+        }
+
+        .mode-btn {
+            border: none;
+            border-radius: 0;
+            padding: 4px 9px;
+            font-size: 0.75rem;
+            background: #ffffff;
+            color: var(--purdue-black);
+            min-block-size: var(--target-size);
+        }
+
+        .mode-btn[aria-pressed="true"] {
+            background: var(--purdue-black);
+            color: var(--purdue-gold);
+        }
+
+        .tool-btn {
+            padding: 4px 9px;
+            font-size: 0.78rem;
+            background: #f8fafc;
+            color: var(--purdue-black);
+            border: 1.5px solid #94a3b8;
+            min-inline-size: var(--target-size);
+            min-block-size: var(--target-size);
+        }
+
+        .canvas-wrap {
+            position: relative;
+            width: 100%;
+        }
+
+        #portrait {
+            display: block;
+            width: 100%;
+            aspect-ratio: 3 / 2;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            cursor: crosshair;
+            touch-action: manipulation;
+        }
+
+        #portrait.pan-mode {
+            cursor: grab;
+            touch-action: none;
+        }
+
+        #portrait.is-dragging {
+            cursor: grabbing;
+        }
+
+        #timeSeries {
+            display: block;
+            width: 100%;
+            aspect-ratio: 10 / 3;
+            min-height: 150px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            cursor: ew-resize;
+            touch-action: pan-y;
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .export-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        button {
+            padding: 6px 9px;
+            background: var(--purdue-black);
+            color: var(--purdue-gold);
+            border: 2px solid var(--purdue-black);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: inherit;
+            font-size: 0.79rem;
+            min-block-size: var(--target-size);
+            transition: background-color 0.12s ease, color 0.12s ease;
+        }
+
+        button:hover:not(:disabled) {
+            filter: brightness(1.08);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-sec {
+            background: #ffffff;
+            color: var(--purdue-black);
+            border-color: var(--purdue-black);
+            font-size: 0.75rem;
+            padding-inline: 6px;
+        }
+
+        .btn-flow {
+            background: var(--purdue-gold);
+            color: var(--purdue-black);
+            border-color: var(--purdue-black);
+        }
+
+        .btn-toggle {
+            background: #ffffff;
+            color: var(--purdue-black);
+            border-color: #6b7280;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+        }
+
+        .btn-toggle[aria-pressed="true"] {
+            background: var(--purdue-gold);
+            color: var(--purdue-black);
+            border-color: var(--purdue-black);
+            box-shadow: inset 0 0 0 1px var(--purdue-black);
+        }
+
+        .btn-plot {
+            padding-inline: 12px;
+            white-space: nowrap;
+        }
+
+        .status-panel {
+            background: #fff9e6;
+            border: 1.5px solid var(--purdue-gold-dark);
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.79rem;
+            line-height: 1.35;
+            color: var(--text-main);
+        }
+
+        .status-panel.is-error {
+            background: var(--error-bg);
+            border-color: var(--error-border);
+            color: var(--error-text);
+        }
+
+        .card-legend {
+            display: flex;
+            gap: 0.9rem;
+            flex-wrap: wrap;
+            font-size: 0.75rem;
+            margin-top: 6px;
+            border-top: 1px solid #eee;
+            padding-top: 6px;
+            color: var(--text-muted);
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(17, 24, 39, 0.92);
+            color: #ffffff;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            line-height: 1.35;
+            pointer-events: none;
+            display: none;
+            z-index: 100;
+            white-space: nowrap;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+        }
+
+        h2 {
+            font-size: 0.95rem;
+            margin: 0;
+            color: var(--text-main);
+            text-wrap: balance;
+        }
+
+        .skip-link {
+            position: fixed;
+            left: 12px;
+            top: 12px;
+            padding: 0.6rem 1rem;
+            background: #fff9e6;
+            color: #000;
+            font-weight: 700;
+            border: 2px solid var(--purdue-black);
+            border-radius: 6px;
+            z-index: 1000;
+        }
+
+        .skip-link:not(:focus-visible) {
+            position: absolute;
+            clip-path: inset(50%);
+            overflow: hidden;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            border: 0;
+            white-space: nowrap;
+        }
+
+        /* High-contrast focus ring (WCAG 2.4.7 & 1.4.11 >= 3:1) */
+        :where(button, input, select, canvas, summary, a):focus-visible {
+            outline: 3px solid var(--purdue-black);
+            outline-offset: 2px;
+            box-shadow: 0 0 0 5px var(--purdue-gold);
+        }
+
+        header :where(a, button):focus-visible {
+            outline: 3px solid var(--purdue-gold);
+            outline-offset: 2px;
+        }
+
+        /* Tablet & Mobile Responsive Adaptations */
+        @media (max-width: 959px), (max-height: 619px) {
+            .dashboard {
+                flex-direction: column;
+            }
+
+            .controls-sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #dfd9cc;
+                overflow-y: visible;
+                padding: 0.7rem 0.85rem;
+            }
+
+            .eqn-row {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+
+            .viz-area {
+                overflow-y: visible;
+                padding: 0.7rem;
+            }
+        }
+
+        @media (max-width: 540px) {
+            #portrait {
+                aspect-ratio: 4 / 3;
+            }
+
+            #timeSeries {
+                aspect-ratio: 12 / 5;
+            }
+
+            .export-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header>
+        <div>
+            <h1>Phase Portrait Lab</h1>
+            <p>Interactive Differential Equations</p>
+        </div>
+        <div class="header-legend" aria-label="Overlay key">
+            <span class="legend-swatch"><span style="color:#ef4444; font-weight:700;" aria-hidden="true">━━</span> x-nullcline (x'=0)</span>
+            <span class="legend-swatch"><span style="color:#22c55e; font-weight:700;" aria-hidden="true">╌╌</span> y-nullcline (y'=0)</span>
+            <span class="legend-swatch"><span style="color:#f59e0b; font-weight:700;" aria-hidden="true">┈┈</span> Eigenvectors</span>
+        </div>
+    </header>
+
+    <main id="main-content" class="dashboard" tabindex="-1">
+        <aside class="controls-sidebar" aria-label="System Settings">
+            <div class="input-group">
+                <label for="presets">Library Presets</label>
+                <select id="presets">
+                    <option value="saddle" selected>Linear Saddle</option>
+                    <option value="duffing">Duffing Oscillator</option>
+                    <option value="vanderpol">Van der Pol Oscillator</option>
+                    <option value="pendulum">Damped Pendulum</option>
+                    <option value="lotka">Lotka-Volterra (Predator-Prey)</option>
+                    <option value="spiral">Stable Spiral</option>
+                    <option value="custom" hidden>Custom / Shared System</option>
+                </select>
+            </div>
+
+            <div class="eqn-row">
+                <div class="input-group">
+                    <label for="eqnX">x' = F(x, y)</label>
+                    <input type="text" id="eqnX" value="x + 2*y" spellcheck="false" autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label for="eqnY">y' = G(x, y)</label>
+                    <input type="text" id="eqnY" value="2*x + y" spellcheck="false" autocomplete="off">
+                </div>
+            </div>
+
+            <div id="statusPanel" class="status-panel" role="status" aria-live="polite">
+                <div id="eigenOutput">Ready — tap/click the phase plane or press Play Flow.</div>
+            </div>
+
+            <div class="btn-grid">
+                <button type="button" id="btnPlayFlow" class="btn-flow"><span aria-hidden="true">▶ </span>Play Flow</button>
+                <button type="button" id="btnClear">Clear Curves</button>
+                <button type="button" id="btnNullclines" class="btn-toggle" aria-pressed="false">Nullclines</button>
+                <button type="button" id="btnEquilibria" class="btn-toggle" aria-pressed="false">Critical Points</button>
+                <button type="button" id="btnEigen" class="btn-toggle" aria-pressed="false" style="grid-column: span 2;">Eigenvectors &amp; Linearization</button>
+            </div>
+
+            <details id="detailsParams" class="settings-group param-group" open>
+                <summary>System Parameters (a, b, c)</summary>
+                <div class="details-body">
+                    <div class="slider-list">
+                        <div class="slider-row">
+                            <label for="pA">a</label>
+                            <input type="range" id="pASlider" min="-5" max="5" step="0.05" value="1.0" aria-label="Parameter a slider">
+                            <input type="number" id="pA" value="1.0" step="0.1">
+                        </div>
+                        <div class="slider-row">
+                            <label for="pB">b</label>
+                            <input type="range" id="pBSlider" min="-5" max="5" step="0.05" value="1.0" aria-label="Parameter b slider">
+                            <input type="number" id="pB" value="1.0" step="0.1">
+                        </div>
+                        <div class="slider-row">
+                            <label for="pC">c</label>
+                            <input type="range" id="pCSlider" min="-5" max="5" step="0.05" value="1.0" aria-label="Parameter c slider">
+                            <input type="number" id="pC" value="1.0" step="0.05">
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details id="detailsBounds" class="settings-group">
+                <summary>Bounds, Solver &amp; Initial Condition</summary>
+                <div class="details-body">
+                    <fieldset>
+                        <legend>View Bounds</legend>
+                        <div class="bounds-grid">
+                            <div class="mini-field">
+                                <label for="xmin">X min</label>
+                                <input type="number" id="xmin" value="-5" step="0.5">
+                            </div>
+                            <div class="mini-field">
+                                <label for="xmax">X max</label>
+                                <input type="number" id="xmax" value="5" step="0.5">
+                            </div>
+                            <div class="mini-field">
+                                <label for="ymin">Y min</label>
+                                <input type="number" id="ymin" value="-5" step="0.5">
+                            </div>
+                            <div class="mini-field">
+                                <label for="ymax">Y max</label>
+                                <input type="number" id="ymax" value="5" step="0.5">
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <div class="bounds-grid">
+                        <div class="mini-field">
+                            <label for="maxT">Max Time (s)</label>
+                            <input type="number" id="maxT" value="20" step="1" min="0.5" max="200">
+                        </div>
+                        <div class="mini-field">
+                            <label for="dtStep">Step dt (s)</label>
+                            <input type="number" id="dtStep" value="0.02" step="0.005" min="0.002" max="0.2">
+                        </div>
+                    </div>
+
+                    <fieldset>
+                        <legend>Launch Initial Condition</legend>
+                        <div class="ic-grid">
+                            <div class="mini-field">
+                                <label for="icX">x₀</label>
+                                <input type="number" id="icX" value="1.0" step="0.25">
+                            </div>
+                            <div class="mini-field">
+                                <label for="icY">y₀</label>
+                                <input type="number" id="icY" value="-1.5" step="0.25">
+                            </div>
+                            <button type="button" id="btnPlotIC" class="btn-plot">Plot</button>
+                        </div>
+                    </fieldset>
+                </div>
+            </details>
+
+            <div class="export-grid">
+                <button type="button" id="btnExportCSV" class="btn-sec" disabled>Export CSV</button>
+                <button type="button" id="btnSavePNG" class="btn-sec">Save PNG</button>
+                <button type="button" id="btnShareURL" class="btn-sec">Copy Link</button>
+            </div>
+        </aside>
+
+        <div class="viz-area">
+            <section class="canvas-card" aria-labelledby="portraitHeading">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <h2 id="portraitHeading">Phase Portrait</h2>
+                        <span class="card-hint">Tap/click to plot • Drag/pinch or wheel to pan &amp; zoom</span>
+                    </div>
+                    <div class="canvas-toolbar" role="group" aria-label="Canvas navigation tools">
+                        <div class="mode-group" role="group" aria-label="Touch interaction mode">
+                            <button type="button" id="btnModePlot" class="mode-btn" aria-pressed="true">Plot</button>
+                            <button type="button" id="btnModePan" class="mode-btn" aria-pressed="false">Pan</button>
+                        </div>
+                        <button type="button" id="btnZoomIn" class="tool-btn" aria-label="Zoom in"><span aria-hidden="true">+</span></button>
+                        <button type="button" id="btnZoomOut" class="tool-btn" aria-label="Zoom out"><span aria-hidden="true">−</span></button>
+                        <button type="button" id="btnResetView" class="tool-btn" aria-label="Reset view bounds">Reset</button>
+                    </div>
+                </div>
+                <div class="canvas-wrap">
+                    <div id="tooltipPortrait" class="tooltip" role="tooltip"></div>
+                    <canvas id="portrait" width="600" height="400" tabindex="0" role="application"
+                        aria-label="Interactive phase portrait. Click or tap to launch a trajectory, drag or pinch to pan and zoom, or use arrow keys and press Enter to plot."></canvas>
+                </div>
+                <div class="card-legend" aria-hidden="true">
+                    <span><strong style="color:#2563eb;">━━</strong> Forward (t ≥ 0)</span>
+                    <span><strong style="color:#93c5fd;">━━</strong> Backward (t &lt; 0)</span>
+                    <span><strong>●</strong> Stable &nbsp; <strong>○</strong> Unstable &nbsp; <strong>◇</strong> Saddle</span>
+                </div>
+            </section>
+
+            <section class="canvas-card" aria-labelledby="tsHeading">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <h2 id="tsHeading">Time-Series Plot (Latest Trajectory)</h2>
+                        <span class="card-hint" id="tsSummary">No trajectory selected — drag across plot to scrub time</span>
+                    </div>
+                </div>
+                <div class="canvas-wrap">
+                    <div id="tooltipTS" class="tooltip" role="tooltip"></div>
+                    <canvas id="timeSeries" width="600" height="180" role="img"
+                        aria-label="Time-series plot of x(t) and y(t) for the most recent forward trajectory."></canvas>
+                </div>
+                <div class="card-legend">
+                    <span style="color:#1d4ed8; font-weight: 700;">━━ x(t)</span>
+                    <span style="color:#be185d; font-weight: 700;">╌╌ y(t)</span>
+                    <span style="color:#f59e0b; font-weight: 700;">● Synced Scrubber / Phase Marker</span>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        (() => {
+            'use strict';
+
+            const canvas = document.getElementById('portrait');
+            const ctx = canvas.getContext('2d');
+            const tsCanvas = document.getElementById('timeSeries');
+            const tsCtx = tsCanvas.getContext('2d');
+            const ttP = document.getElementById('tooltipPortrait');
+            const ttTS = document.getElementById('tooltipTS');
+            const statusPanel = document.getElementById('statusPanel');
+            const eigenOutput = document.getElementById('eigenOutput');
+            const tsSummary = document.getElementById('tsSummary');
+            const btnExportCSV = document.getElementById('btnExportCSV');
+            const btnPlayFlow = document.getElementById('btnPlayFlow');
+            const detailsBounds = document.getElementById('detailsBounds');
+
+            // Expand secondary drawer automatically on wide desktop screens; keep compact on mobile
+            if (window.innerWidth >= 960) {
+                detailsBounds.open = true;
+            }
+
+            let pWidth = 600, pHeight = 400;
+            let tsWidth = 600, tsHeight = 180;
+
+            const state = {
+                trajectories: [],       // Array of { x0, y0, fwd: [{t,x,y}], rev: [{t,x,y}] }
+                showNullclines: false,
+                showEigen: false,
+                showEquilibria: false,
+                interactionMode: 'plot', // 'plot' | 'pan'
+                compiledFn: null,
+                compileError: null,
+                kbCursor: null,
+                scrubPoint: null,       // { t, x, y } synced across Phase Portrait & Time-Series
+                defaultBounds: { xmin: -5, xmax: 5, ymin: -5, ymax: 5 },
+                // Pan / Pinch gesture state
+                drag: null,             // { startX, startY, lastX, lastY, moved, pointerType, startBounds }
+                pinch: null,            // { dist, midX, midY, bounds }
+                wheelTimer: null,
+                urlTimer: null,
+                // Flow particle animation state
+                flowPlaying: false,
+                rafId: null,
+                lastFrameTs: 0,
+                animClock: 0,
+                particles: []           // Array of { x, y, prevX, prevY, age, maxAge }
+            };
+
+            const presetList = {
+                saddle:    { eqnX: 'x + 2*y',             eqnY: '2*x + y',             xmin: -5,    xmax: 5,    ymin: -5,   ymax: 5,   a: 1,   b: 1, c: 1,    icX: 1,   icY: -1.5 },
+                duffing:   { eqnX: 'y',                   eqnY: 'a*x - x^3 - c*y',     xmin: -2.5,  xmax: 2.5,  ymin: -2,   ymax: 2,   a: 1,   b: 0, c: 0.25, icX: 0.2, icY: 0.2 },
+                vanderpol: { eqnX: 'y',                   eqnY: 'a*(1 - x^2)*y - x',   xmin: -4,    xmax: 4,    ymin: -4,   ymax: 4,   a: 1,   b: 0, c: 0,    icX: 0.5, icY: 0 },
+                pendulum:  { eqnX: 'y',                   eqnY: '-sin(x) - c*y',       xmin: -6.28, xmax: 6.28, ymin: -3.5, ymax: 3.5, a: 1,   b: 0, c: 0.2,  icX: -3,  icY: 2.2 },
+                lotka:     { eqnX: 'x*(a - y)',           eqnY: 'y*(x - b)',           xmin: -0.5,  xmax: 8,    ymin: -0.5, ymax: 5,   a: 1.5, b: 3, c: 0,    icX: 4,   icY: 2 },
+                spiral:    { eqnX: '-0.2*x + 2*y',        eqnY: '-2*x - 0.2*y',        xmin: -5,    xmax: 5,    ymin: -5,   ymax: 5,   a: 1,   b: 1, c: 1,    icX: 3.5, icY: 2 }
+            };
+
+            /* =====================================================================
+               1. Safe Mathematical Expression Parser & Compiler
+               ===================================================================== */
+            const MATH_FUNCS = {
+                sin: 'Math.sin', cos: 'Math.cos', tan: 'Math.tan',
+                asin: 'Math.asin', acos: 'Math.acos', atan: 'Math.atan', atan2: 'Math.atan2',
+                sinh: 'Math.sinh', cosh: 'Math.cosh', tanh: 'Math.tanh',
+                exp: 'Math.exp', log: 'Math.log', ln: 'Math.log', log10: 'Math.log10',
+                sqrt: 'Math.sqrt', cbrt: 'Math.cbrt', abs: 'Math.abs', sign: 'Math.sign',
+                pow: 'Math.pow', min: 'Math.min', max: 'Math.max', hypot: 'Math.hypot'
+            };
+            const MATH_CONSTS = { pi: 'Math.PI', PI: 'Math.PI', e: 'Math.E', E: 'Math.E' };
+            const VARS = new Set(['x', 'y', 'a', 'b', 'c']);
+
+            function tokenizeMath(expr) {
+                const tokens = [];
+                let i = 0;
+                const s = expr.trim();
+                if (!s) throw new Error('Equation cannot be empty.');
+                while (i < s.length) {
+                    const ch = s[i];
+                    if (/\s/.test(ch)) { i++; continue; }
+                    if (/\d/.test(ch) || (ch === '.' && /\d/.test(s[i + 1] || ''))) {
+                        let num = '';
+                        while (i < s.length && /[\d.]/.test(s[i])) num += s[i++];
+                        if (i < s.length && (s[i] === 'e' || s[i] === 'E') && /[\d+-]/.test(s[i + 1] || '')) {
+                            num += s[i++];
+                            if (s[i] === '+' || s[i] === '-') num += s[i++];
+                            while (i < s.length && /\d/.test(s[i])) num += s[i++];
+                        }
+                        if (Number.isNaN(Number(num))) throw new Error(`Invalid number "${num}".`);
+                        tokens.push({ type: 'num', value: String(Number(num)) });
+                        continue;
+                    }
+                    if (/[a-zA-Z_]/.test(ch)) {
+                        let id = '';
+                        while (i < s.length && /[a-zA-Z0-9_]/.test(s[i])) id += s[i++];
+                        tokens.push({ type: 'id', value: id });
+                        continue;
+                    }
+                    if (ch === '*' && s[i + 1] === '*') {
+                        tokens.push({ type: 'op', value: '^' });
+                        i += 2;
+                        continue;
+                    }
+                    if ('+-*/^(),'.includes(ch)) {
+                        const type = (ch === '(' || ch === ')' || ch === ',') ? ch : 'op';
+                        tokens.push({ type, value: ch });
+                        i++;
+                        continue;
+                    }
+                    throw new Error(`Unexpected character "${ch}".`);
+                }
+
+                const out = [];
+                for (let k = 0; k < tokens.length; k++) {
+                    const cur = tokens[k];
+                    out.push(cur);
+                    const nxt = tokens[k + 1];
+                    if (!nxt) continue;
+                    const curIsVal = cur.type === 'num' || cur.type === ')' ||
+                        (cur.type === 'id' && !(cur.value in MATH_FUNCS));
+                    const nxtIsVal = nxt.type === 'num' || nxt.type === '(' || nxt.type === 'id';
+                    if (curIsVal && nxtIsVal) {
+                        out.push({ type: 'op', value: '*' });
+                    }
+                }
+                return out;
+            }
+
+            function parseExprToJS(expr) {
+                const tokens = tokenizeMath(expr);
+                let pos = 0;
+                const peek = () => tokens[pos] || null;
+                const consume = () => tokens[pos++];
+
+                function parseAddSub() {
+                    let left = parseMulDiv();
+                    while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+                        const op = consume().value;
+                        const right = parseMulDiv();
+                        left = `(${left} ${op} ${right})`;
+                    }
+                    return left;
+                }
+
+                function parseMulDiv() {
+                    let left = parseUnary();
+                    while (peek() && peek().type === 'op' && (peek().value === '*' || peek().value === '/')) {
+                        const op = consume().value;
+                        const right = parseUnary();
+                        left = `(${left} ${op} ${right})`;
+                    }
+                    return left;
+                }
+
+                function parseUnary() {
+                    if (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+                        const op = consume().value;
+                        const inner = parseUnary();
+                        return op === '-' ? `(-(${inner}))` : `(+${inner})`;
+                    }
+                    return parsePower();
+                }
+
+                function parsePower() {
+                    const base = parsePrimary();
+                    if (peek() && peek().type === 'op' && peek().value === '^') {
+                        consume();
+                        const exp = parseUnary();
+                        return `Math.pow(${base}, ${exp})`;
+                    }
+                    return base;
+                }
+
+                function parsePrimary() {
+                    const tok = peek();
+                    if (!tok) throw new Error('Unexpected end of expression.');
+                    if (tok.type === 'num') {
+                        consume();
+                        return tok.value;
+                    }
+                    if (tok.type === '(') {
+                        consume();
+                        const inside = parseAddSub();
+                        if (!peek() || peek().type !== ')') throw new Error('Missing closing parenthesis ")".');
+                        consume();
+                        return `(${inside})`;
+                    }
+                    if (tok.type === 'id') {
+                        consume();
+                        if (tok.value in MATH_FUNCS) {
+                            if (!peek() || peek().type !== '(') {
+                                throw new Error(`Function "${tok.value}" requires parentheses, e.g. ${tok.value}(x).`);
+                            }
+                            consume();
+                            const args = [parseAddSub()];
+                            while (peek() && peek().type === ',') {
+                                consume();
+                                args.push(parseAddSub());
+                            }
+                            if (!peek() || peek().type !== ')') throw new Error(`Missing ")" after ${tok.value}(...`);
+                            consume();
+                            return `${MATH_FUNCS[tok.value]}(${args.join(', ')})`;
+                        }
+                        if (tok.value in MATH_CONSTS) return MATH_CONSTS[tok.value];
+                        if (VARS.has(tok.value)) return tok.value;
+                        throw new Error(`Unknown symbol "${tok.value}". Allowed variables: x, y, a, b, c.`);
+                    }
+                    throw new Error(`Unexpected token "${tok.value}".`);
+                }
+
+                const code = parseAddSub();
+                if (pos < tokens.length) throw new Error(`Unexpected token "${tokens[pos].value}".`);
+                return code;
+            }
+
+            function compileSystem() {
+                try {
+                    const jsX = parseExprToJS(document.getElementById('eqnX').value);
+                    const jsY = parseExprToJS(document.getElementById('eqnY').value);
+                    state.compiledFn = new Function('x', 'y', 'a', 'b', 'c', `return [${jsX}, ${jsY}];`);
+                    state.compileError = null;
+                    return true;
+                } catch (err) {
+                    state.compiledFn = null;
+                    state.compileError = err.message;
+                    setStatus(`Equation error: ${err.message}`, true);
+                    return false;
+                }
+            }
+
+            function getParams() {
+                const a = parseFloat(document.getElementById('pA').value);
+                const b = parseFloat(document.getElementById('pB').value);
+                const c = parseFloat(document.getElementById('pC').value);
+                return {
+                    a: Number.isFinite(a) ? a : 0,
+                    b: Number.isFinite(b) ? b : 0,
+                    c: Number.isFinite(c) ? c : 0
+                };
+            }
+
+            function getBounds() {
+                const xmin = parseFloat(document.getElementById('xmin').value);
+                const xmax = parseFloat(document.getElementById('xmax').value);
+                const ymin = parseFloat(document.getElementById('ymin').value);
+                const ymax = parseFloat(document.getElementById('ymax').value);
+                if (![xmin, xmax, ymin, ymax].every(Number.isFinite)) {
+                    return { valid: false, error: 'View bounds must be finite numbers.' };
+                }
+                if (xmin >= xmax || ymin >= ymax) {
+                    return { valid: false, error: 'View bounds require X min < X max and Y min < Y max.' };
+                }
+                return { valid: true, xmin, xmax, ymin, ymax };
+            }
+
+            function setBoundsInputs(xmin, xmax, ymin, ymax) {
+                const fmt = v => Number(v.toPrecision(5));
+                document.getElementById('xmin').value = fmt(xmin);
+                document.getElementById('xmax').value = fmt(xmax);
+                document.getElementById('ymin').value = fmt(ymin);
+                document.getElementById('ymax').value = fmt(ymax);
+            }
+
+            function evalField(x, y, params, rev = false) {
+                if (!state.compiledFn) return [NaN, NaN];
+                const [dx, dy] = state.compiledFn(x, y, params.a, params.b, params.c);
+                return rev ? [-dx, -dy] : [dx, dy];
+            }
+
+            function setStatus(msg, isError = false) {
+                statusPanel.classList.toggle('is-error', isError);
+                eigenOutput.textContent = msg;
+            }
+
+            /* =====================================================================
+               2. Responsive HiDPI Canvas Sizing & Coordinate Transforms
+               ===================================================================== */
+            function syncCanvasSizes() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+                const pRect = canvas.getBoundingClientRect();
+                if (pRect.width > 0 && pRect.height > 0) {
+                    pWidth = pRect.width;
+                    pHeight = pRect.height;
+                    const targetW = Math.round(pWidth * dpr);
+                    const targetH = Math.round(pHeight * dpr);
+                    if (canvas.width !== targetW || canvas.height !== targetH) {
+                        canvas.width = targetW;
+                        canvas.height = targetH;
+                    }
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+
+                const tsRect = tsCanvas.getBoundingClientRect();
+                if (tsRect.width > 0 && tsRect.height > 0) {
+                    tsWidth = tsRect.width;
+                    tsHeight = tsRect.height;
+                    const targetTW = Math.round(tsWidth * dpr);
+                    const targetTH = Math.round(tsHeight * dpr);
+                    if (tsCanvas.width !== targetTW || tsCanvas.height !== targetTH) {
+                        tsCanvas.width = targetTW;
+                        tsCanvas.height = targetTH;
+                    }
+                    tsCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+            }
+
+            function getScales() {
+                const b = getBounds();
+                if (!b.valid) return null;
+                const pad = 28;
+                const innerW = Math.max(40, pWidth - pad * 1.6);
+                const innerH = Math.max(40, pHeight - pad * 1.5);
+                const xRange = b.xmax - b.xmin;
+                const yRange = b.ymax - b.ymin;
+
+                const canvasAspect = innerW / innerH;
+                const dataAspect = xRange / yRange;
+                let scale, offsetX = pad * 1.1, offsetY = pad * 0.9;
+
+                if (dataAspect > canvasAspect) {
+                    scale = innerW / xRange;
+                    offsetY += (innerH - yRange * scale) / 2;
+                } else {
+                    scale = innerH / yRange;
+                    offsetX += (innerW - xRange * scale) / 2;
+                }
+
+                const visXMin = b.xmin - offsetX / scale;
+                const visXMax = b.xmin + (pWidth - offsetX) / scale;
+                const visYMin = b.ymin - offsetY / scale;
+                const visYMax = b.ymin + (pHeight - offsetY) / scale;
+
+                return { scale, offsetX, offsetY, b, visXMin, visXMax, visYMin, visYMax };
+            }
+
+            function toCanvas(x, y, sc) {
+                return [
+                    sc.offsetX + (x - sc.b.xmin) * sc.scale,
+                    pHeight - (sc.offsetY + (y - sc.b.ymin) * sc.scale)
+                ];
+            }
+
+            function fromCanvas(cx, cy, sc) {
+                return [
+                    sc.b.xmin + (cx - sc.offsetX) / sc.scale,
+                    sc.b.ymin + ((pHeight - cy) - sc.offsetY) / sc.scale
+                ];
+            }
+
+            /* =====================================================================
+               3. Numerical Solvers: RK4, Marching Squares, Newton-Raphson, Jacobian
+               ===================================================================== */
+            function integrateRK4(x0, y0, rev, sc, params) {
+                const rawDt = parseFloat(document.getElementById('dtStep').value);
+                const dt = Number.isFinite(rawDt) && rawDt > 0 ? Math.min(Math.max(rawDt, 0.001), 0.25) : 0.02;
+                const rawMaxT = parseFloat(document.getElementById('maxT').value);
+                const maxT = Number.isFinite(rawMaxT) && rawMaxT > 0 ? Math.min(rawMaxT, 500) : 20;
+                const steps = Math.min(Math.floor(maxT / dt), 25000);
+
+                const span = Math.max(sc.visXMax - sc.visXMin, sc.visYMax - sc.visYMin);
+                const margin = span * 0.35;
+                const minX = sc.visXMin - margin, maxX = sc.visXMax + margin;
+                const minY = sc.visYMin - margin, maxY = sc.visYMax + margin;
+
+                const pts = [];
+                let x = x0, y = y0;
+                if (!Number.isFinite(x) || !Number.isFinite(y)) return pts;
+                pts.push({ t: 0, x, y });
+
+                for (let i = 1; i <= steps; i++) {
+                    const k1 = evalField(x, y, params, rev);
+                    if (!Number.isFinite(k1[0]) || !Number.isFinite(k1[1])) break;
+
+                    const k2 = evalField(x + 0.5 * dt * k1[0], y + 0.5 * dt * k1[1], params, rev);
+                    if (!Number.isFinite(k2[0]) || !Number.isFinite(k2[1])) break;
+
+                    const k3 = evalField(x + 0.5 * dt * k2[0], y + 0.5 * dt * k2[1], params, rev);
+                    if (!Number.isFinite(k3[0]) || !Number.isFinite(k3[1])) break;
+
+                    const k4 = evalField(x + dt * k3[0], y + dt * k3[1], params, rev);
+                    if (!Number.isFinite(k4[0]) || !Number.isFinite(k4[1])) break;
+
+                    const nx = x + (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+                    const ny = y + (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+                    if (!Number.isFinite(nx) || !Number.isFinite(ny)) break;
+                    if (Math.hypot(nx - x, ny - y) > span * 0.75) break;
+
+                    x = nx;
+                    y = ny;
+                    pts.push({ t: i * dt, x, y });
+
+                    if (x < minX || x > maxX || y < minY || y > maxY) break;
+                    if (Math.hypot(k1[0], k1[1]) < 1e-8) break;
+                }
+                return pts;
+            }
+
+            function computeJacobian(x, y, params) {
+                const h = 1e-5;
+                const fxPlus = evalField(x + h, y, params);
+                const fxMinus = evalField(x - h, y, params);
+                const fyPlus = evalField(x, y + h, params);
+                const fyMinus = evalField(x, y - h, params);
+                return {
+                    j11: (fxPlus[0] - fxMinus[0]) / (2 * h),
+                    j12: (fyPlus[0] - fyMinus[0]) / (2 * h),
+                    j21: (fxPlus[1] - fxMinus[1]) / (2 * h),
+                    j22: (fyPlus[1] - fyMinus[1]) / (2 * h)
+                };
+            }
+
+            function analyzeJacobian(J) {
+                const { j11: a, j12: b, j21: c, j22: d } = J;
+                if (![a, b, c, d].every(Number.isFinite)) {
+                    return { type: 'Undefined', kind: 'other', summary: 'Undefined Jacobian', vectors: [] };
+                }
+                const tr = a + d;
+                const det = a * d - b * c;
+                const disc = tr * tr - 4 * det;
+                const eps = 1e-6;
+
+                if (disc >= -eps) {
+                    const safeDisc = Math.max(0, disc);
+                    const sqrtD = Math.sqrt(safeDisc);
+                    const l1 = 0.5 * (tr + sqrtD);
+                    const l2 = 0.5 * (tr - sqrtD);
+
+                    let type = 'Non-hyperbolic', kind = 'center';
+                    if (l1 * l2 < -eps) {
+                        type = 'Saddle'; kind = 'saddle';
+                    } else if (l1 < -eps && l2 < -eps) {
+                        type = safeDisc < eps ? 'Stable Degenerate/Star Node' : 'Stable Node';
+                        kind = 'stable';
+                    } else if (l1 > eps && l2 > eps) {
+                        type = safeDisc < eps ? 'Unstable Degenerate/Star Node' : 'Unstable Node';
+                        kind = 'unstable';
+                    }
+
+                    const vectors = [];
+                    if (safeDisc < 1e-9 && Math.abs(b) < 1e-8 && Math.abs(c) < 1e-8) {
+                        vectors.push([1, 0], [0, 1]);
+                    } else {
+                        const lambdas = safeDisc < 1e-9 ? [l1] : [l1, l2];
+                        lambdas.forEach(l => {
+                            let vx, vy;
+                            if (Math.abs(b) >= Math.abs(c) && Math.abs(b) > 1e-9) {
+                                vx = b; vy = l - a;
+                            } else if (Math.abs(c) > 1e-9) {
+                                vx = l - d; vy = c;
+                            } else if (Math.abs(a - l) <= Math.abs(d - l)) {
+                                vx = 1; vy = 0;
+                            } else {
+                                vx = 0; vy = 1;
+                            }
+                            const norm = Math.hypot(vx, vy);
+                            if (norm > 1e-12) vectors.push([vx / norm, vy / norm]);
+                        });
+                    }
+
+                    return {
+                        type,
+                        kind,
+                        summary: `${type} (λ₁=${l1.toFixed(2)}, λ₂=${l2.toFixed(2)})`,
+                        vectors
+                    };
+                } else {
+                    const re = 0.5 * tr;
+                    const im = 0.5 * Math.sqrt(-disc);
+                    let type = 'Center', kind = 'center';
+                    if (re < -eps) { type = 'Stable Spiral'; kind = 'stable'; }
+                    else if (re > eps) { type = 'Unstable Spiral'; kind = 'unstable'; }
+                    return {
+                        type,
+                        kind,
+                        summary: `${type} (λ=${re.toFixed(2)} ± ${im.toFixed(2)}i)`,
+                        vectors: []
+                    };
+                }
+            }
+
+            function findEquilibriaInView(sc, params) {
+                const res = 26;
+                const roots = [];
+                const xSpan = sc.b.xmax - sc.b.xmin;
+                const ySpan = sc.b.ymax - sc.b.ymin;
+                const dedupTol = 1e-3 * Math.max(xSpan, ySpan, 1);
+
+                const seeds = [[0, 0]];
+                for (let i = 0; i <= res; i++) {
+                    for (let j = 0; j <= res; j++) {
+                        seeds.push([
+                            sc.b.xmin + (i / res) * xSpan,
+                            sc.b.ymin + (j / res) * ySpan
+                        ]);
+                    }
+                }
+
+                for (const [sx, sy] of seeds) {
+                    let x = sx, y = sy;
+                    let converged = false;
+                    for (let iter = 0; iter < 12; iter++) {
+                        const v = evalField(x, y, params);
+                        if (!Number.isFinite(v[0]) || !Number.isFinite(v[1])) break;
+                        if (Math.hypot(v[0], v[1]) < 1e-7) { converged = true; break; }
+
+                        const J = computeJacobian(x, y, params);
+                        const det = J.j11 * J.j22 - J.j12 * J.j21;
+                        if (!Number.isFinite(det) || Math.abs(det) < 1e-12) break;
+
+                        x -= (J.j22 * v[0] - J.j12 * v[1]) / det;
+                        y -= (-J.j21 * v[0] + J.j11 * v[1]) / det;
+
+                        if (x < sc.visXMin - xSpan || x > sc.visXMax + xSpan ||
+                            y < sc.visYMin - ySpan || y > sc.visYMax + ySpan) {
+                            break;
+                        }
+                    }
+
+                    if (!converged) {
+                        const vEnd = evalField(x, y, params);
+                        if (Number.isFinite(vEnd[0]) && Number.isFinite(vEnd[1]) && Math.hypot(vEnd[0], vEnd[1]) < 1e-5) {
+                            converged = true;
+                        }
+                    }
+
+                    if (converged &&
+                        x >= sc.b.xmin - 1e-4 && x <= sc.b.xmax + 1e-4 &&
+                        y >= sc.b.ymin - 1e-4 && y <= sc.b.ymax + 1e-4) {
+                        if (!roots.some(r => Math.hypot(r.x - x, r.y - y) < dedupTol)) {
+                            const cleanX = Math.abs(x) < 1e-9 ? 0 : x;
+                            const cleanY = Math.abs(y) < 1e-9 ? 0 : y;
+                            const info = analyzeJacobian(computeJacobian(cleanX, cleanY, params));
+                            roots.push({ x: cleanX, y: cleanY, info });
+                        }
+                    }
+                }
+                roots.sort((p, q) => (p.x - q.x) || (p.y - q.y));
+                return roots;
+            }
+
+            /* =====================================================================
+               4. Flow Particle Swarm Engine
+               ===================================================================== */
+            function spawnParticle(sc, randomAge = false) {
+                const x = sc.visXMin + Math.random() * (sc.visXMax - sc.visXMin);
+                const y = sc.visYMin + Math.random() * (sc.visYMax - sc.visYMin);
+                const maxAge = 70 + Math.floor(Math.random() * 70);
+                return {
+                    x, y, prevX: x, prevY: y,
+                    age: randomAge ? Math.floor(Math.random() * maxAge) : 0,
+                    maxAge
+                };
+            }
+
+            function initParticles(sc) {
+                const count = pWidth < 460 ? 75 : 120;
+                state.particles = [];
+                for (let i = 0; i < count; i++) {
+                    state.particles.push(spawnParticle(sc, true));
+                }
+            }
+
+            function stepAndDrawParticles(sc, params, dtSec) {
+                if (state.particles.length === 0) initParticles(sc);
+                const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const speedScale = reducedMotion ? 0.35 : 1.0;
+
+                // Normalize step by typical field magnitude so ultra-fast cubic fields don't teleport particles
+                const span = Math.max(sc.visXMax - sc.visXMin, sc.visYMax - sc.visYMin);
+                const maxStep = span * 0.028 * speedScale;
+                const h = Math.min(dtSec, 0.04) * speedScale;
+
+                ctx.save();
+                ctx.lineCap = 'round';
+
+                for (let i = 0; i < state.particles.length; i++) {
+                    const p = state.particles[i];
+                    p.age++;
+                    if (p.age > p.maxAge ||
+                        p.x < sc.visXMin || p.x > sc.visXMax ||
+                        p.y < sc.visYMin || p.y > sc.visYMax) {
+                        state.particles[i] = spawnParticle(sc, false);
+                        continue;
+                    }
+
+                    const v1 = evalField(p.x, p.y, params);
+                    if (!Number.isFinite(v1[0]) || !Number.isFinite(v1[1])) {
+                        state.particles[i] = spawnParticle(sc, false);
+                        continue;
+                    }
+
+                    // Midpoint (RK2) step with clamped visual velocity for smooth readability
+                    let dx = v1[0] * h, dy = v1[1] * h;
+                    const stepMag = Math.hypot(dx, dy);
+                    if (stepMag < 1e-7) {
+                        state.particles[i] = spawnParticle(sc, false);
+                        continue;
+                    }
+                    if (stepMag > maxStep) {
+                        dx = (dx / stepMag) * maxStep;
+                        dy = (dy / stepMag) * maxStep;
+                    } else {
+                        const vMid = evalField(p.x + 0.5 * dx, p.y + 0.5 * dy, params);
+                        if (Number.isFinite(vMid[0]) && Number.isFinite(vMid[1])) {
+                            dx = vMid[0] * h;
+                            dy = vMid[1] * h;
+                            const m2 = Math.hypot(dx, dy);
+                            if (m2 > maxStep) {
+                                dx = (dx / m2) * maxStep;
+                                dy = (dy / m2) * maxStep;
+                            }
+                        }
+                    }
+
+                    p.prevX = p.x;
+                    p.prevY = p.y;
+                    p.x += dx;
+                    p.y += dy;
+
+                    const lifeFrac = p.age / p.maxAge;
+                    const alpha = Math.sin(lifeFrac * Math.PI) * 0.65;
+                    const [cx0, cy0] = toCanvas(p.prevX, p.prevY, sc);
+                    const [cx1, cy1] = toCanvas(p.x, p.y, sc);
+
+                    ctx.strokeStyle = `rgba(15, 23, 42, ${alpha.toFixed(3)})`;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx0, cy0);
+                    ctx.lineTo(cx1, cy1);
+                    ctx.stroke();
+
+                    ctx.fillStyle = `rgba(37, 99, 235, ${(alpha * 1.1).toFixed(3)})`;
+                    ctx.beginPath();
+                    ctx.arc(cx1, cy1, 2.1, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            /* =====================================================================
+               5. Rendering Pipeline
+               ===================================================================== */
+            function niceTickStep(range) {
+                const rough = range / 6;
+                const pow10 = Math.pow(10, Math.floor(Math.log10(rough)));
+                const frac = rough / pow10;
+                if (frac <= 1.5) return pow10;
+                if (frac <= 3.5) return 2 * pow10;
+                if (frac <= 7.5) return 5 * pow10;
+                return 10 * pow10;
+            }
+
+            function formatTick(val) {
+                if (Math.abs(val) < 1e-10) return '0';
+                return Number(val.toPrecision(4)).toString();
+            }
+
+            function drawGridAndAxes(sc) {
+                const xStep = niceTickStep(sc.b.xmax - sc.b.xmin);
+                const yStep = niceTickStep(sc.b.ymax - sc.b.ymin);
+
+                ctx.save();
+                ctx.lineWidth = 1;
+                ctx.font = '11px system-ui, -apple-system, sans-serif';
+
+                ctx.strokeStyle = '#f1f5f9';
+                ctx.beginPath();
+                for (let x = Math.ceil(sc.visXMin / xStep) * xStep; x <= sc.visXMax; x += xStep) {
+                    const [cx] = toCanvas(x, 0, sc);
+                    ctx.moveTo(cx, 0); ctx.lineTo(cx, pHeight);
+                }
+                for (let y = Math.ceil(sc.visYMin / yStep) * yStep; y <= sc.visYMax; y += yStep) {
+                    const [, cy] = toCanvas(0, y, sc);
+                    ctx.moveTo(0, cy); ctx.lineTo(pWidth, cy);
+                }
+                ctx.stroke();
+
+                const [zx, zy] = toCanvas(0, 0, sc);
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                if (zy >= 0 && zy <= pHeight) { ctx.moveTo(0, zy); ctx.lineTo(pWidth, zy); }
+                if (zx >= 0 && zx <= pWidth) { ctx.moveTo(zx, 0); ctx.lineTo(zx, pHeight); }
+                ctx.stroke();
+
+                const [bx0, by0] = toCanvas(sc.b.xmin, sc.b.ymax, sc);
+                const [bx1, by1] = toCanvas(sc.b.xmax, sc.b.ymin, sc);
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(bx0, by0, bx1 - bx0, by1 - by0);
+
+                ctx.fillStyle = '#334155';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                const labelY = Math.min(pHeight - 15, Math.max(4, by1 + 4));
+                for (let x = Math.ceil(sc.b.xmin / xStep) * xStep; x <= sc.b.xmax + 1e-9; x += xStep) {
+                    const [cx] = toCanvas(x, 0, sc);
+                    if (cx >= 18 && cx <= pWidth - 18) ctx.fillText(formatTick(x), cx, labelY);
+                }
+
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                const labelX = Math.max(26, Math.min(pWidth - 6, bx0 - 5));
+                for (let y = Math.ceil(sc.b.ymin / yStep) * yStep; y <= sc.b.ymax + 1e-9; y += yStep) {
+                    const [, cy] = toCanvas(0, y, sc);
+                    if (cy >= 10 && cy <= pHeight - 16) ctx.fillText(formatTick(y), labelX, cy);
+                }
+                ctx.restore();
+            }
+
+            function drawDirectionField(sc, params) {
+                const spacing = pWidth < 420 ? 24 : 26;
+                const cols = Math.max(10, Math.floor(pWidth / spacing));
+                const rows = Math.max(8, Math.floor(pHeight / spacing));
+                const segLen = Math.min(spacing * 0.42, 10.5);
+
+                ctx.save();
+                ctx.strokeStyle = state.flowPlaying ? '#cbd5e1' : '#94a3b8';
+                ctx.fillStyle = state.flowPlaying ? '#cbd5e1' : '#94a3b8';
+                ctx.lineWidth = 1.15;
+
+                for (let i = 0; i <= cols; i++) {
+                    for (let j = 0; j <= rows; j++) {
+                        const cx = (i + 0.5) * (pWidth / (cols + 1));
+                        const cy = (j + 0.5) * (pHeight / (rows + 1));
+                        const [x, y] = fromCanvas(cx, cy, sc);
+                        const [dx, dy] = evalField(x, y, params);
+                        if (!Number.isFinite(dx) || !Number.isFinite(dy)) continue;
+                        const mag = Math.hypot(dx, dy);
+                        if (mag < 1e-9) continue;
+
+                        const ux = dx / mag;
+                        const uy = -dy / mag;
+                        const x1 = cx - ux * segLen * 0.5;
+                        const y1 = cy - uy * segLen * 0.5;
+                        const x2 = cx + ux * segLen * 0.5;
+                        const y2 = cy + uy * segLen * 0.5;
+
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x2, y2);
+                        ctx.stroke();
+
+                        const head = 3.2;
+                        const px = -uy, py = ux;
+                        ctx.beginPath();
+                        ctx.moveTo(x2, y2);
+                        ctx.lineTo(x2 - ux * head + px * head * 0.55, y2 - uy * head + py * head * 0.55);
+                        ctx.lineTo(x2 - ux * head - px * head * 0.55, y2 - uy * head - py * head * 0.55);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                }
+                ctx.restore();
+            }
+
+            function drawZeroContour(sc, params, compIdx, color, dashPattern) {
+                const nx = 115, ny = 88;
+                const xMin = sc.visXMin, xMax = sc.visXMax;
+                const yMin = sc.visYMin, yMax = sc.visYMax;
+                const dx = (xMax - xMin) / nx;
+                const dy = (yMax - yMin) / ny;
+
+                const grid = new Float64Array((nx + 1) * (ny + 1));
+                const idx = (i, j) => j * (nx + 1) + i;
+                for (let j = 0; j <= ny; j++) {
+                    const y = yMin + j * dy;
+                    for (let i = 0; i <= nx; i++) {
+                        const x = xMin + i * dx;
+                        const raw = evalField(x, y, params)[compIdx];
+                        grid[idx(i, j)] = raw === 0 ? 1e-14 : raw;
+                    }
+                }
+
+                const interp = (v1, v2) => {
+                    const denom = v1 - v2;
+                    if (Math.abs(denom) < 1e-15) return 0.5;
+                    return Math.max(0, Math.min(1, v1 / denom));
+                };
+
+                const addSegIfContinuous = (pA, pB, maxCorner) => {
+                    const mx = 0.5 * (pA[0] + pB[0]);
+                    const my = 0.5 * (pA[1] + pB[1]);
+                    const mv = evalField(mx, my, params)[compIdx];
+                    if (Number.isFinite(mv) && Math.abs(mv) <= maxCorner * 2 + 1e-5) {
+                        const [cx0, cy0] = toCanvas(pA[0], pA[1], sc);
+                        const [cx1, cy1] = toCanvas(pB[0], pB[1], sc);
+                        ctx.moveTo(cx0, cy0);
+                        ctx.lineTo(cx1, cy1);
+                    }
+                };
+
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.setLineDash(dashPattern);
+                ctx.beginPath();
+
+                for (let j = 0; j < ny; j++) {
+                    const y0 = yMin + j * dy, y1 = y0 + dy;
+                    for (let i = 0; i < nx; i++) {
+                        const x0 = xMin + i * dx, x1 = x0 + dx;
+                        const v00 = grid[idx(i, j)];
+                        const v10 = grid[idx(i + 1, j)];
+                        const v11 = grid[idx(i + 1, j + 1)];
+                        const v01 = grid[idx(i, j + 1)];
+                        if (![v00, v10, v11, v01].every(Number.isFinite)) continue;
+
+                        const eBottom = (v00 > 0) !== (v10 > 0) ? [x0 + interp(v00, v10) * dx, y0] : null;
+                        const eRight  = (v10 > 0) !== (v11 > 0) ? [x1, y0 + interp(v10, v11) * dy] : null;
+                        const eTop    = (v01 > 0) !== (v11 > 0) ? [x0 + interp(v01, v11) * dx, y1] : null;
+                        const eLeft   = (v00 > 0) !== (v01 > 0) ? [x0, y0 + interp(v00, v01) * dy] : null;
+
+                        const pts = [eBottom, eRight, eTop, eLeft].filter(Boolean);
+                        if (pts.length === 0) continue;
+                        const maxCorner = Math.max(Math.abs(v00), Math.abs(v10), Math.abs(v11), Math.abs(v01));
+
+                        if (pts.length === 2) {
+                            addSegIfContinuous(pts[0], pts[1], maxCorner);
+                        } else if (pts.length === 4) {
+                            const vc = evalField(x0 + 0.5 * dx, y0 + 0.5 * dy, params)[compIdx];
+                            if ((vc >= 0) === (v00 > 0)) {
+                                addSegIfContinuous(eBottom, eRight, maxCorner);
+                                addSegIfContinuous(eTop, eLeft, maxCorner);
+                            } else {
+                                addSegIfContinuous(eBottom, eLeft, maxCorner);
+                                addSegIfContinuous(eRight, eTop, maxCorner);
+                            }
+                        }
+                    }
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawEigenvectorsOverlay(sc, params, equilibria) {
+                const targets = equilibria.length > 0
+                    ? equilibria
+                    : [{ x: 0, y: 0, info: analyzeJacobian(computeJacobian(0, 0, params)) }];
+
+                const diag = Math.hypot(sc.visXMax - sc.visXMin, sc.visYMax - sc.visYMin);
+                const span = targets.length === 1 ? diag : diag * 0.16;
+
+                ctx.save();
+                ctx.strokeStyle = '#d97706';
+                ctx.setLineDash([7, 5]);
+                ctx.lineWidth = 2;
+
+                targets.forEach(eq => {
+                    eq.info.vectors.forEach(([vx, vy]) => {
+                        const [cx0, cy0] = toCanvas(eq.x - vx * span, eq.y - vy * span, sc);
+                        const [cx1, cy1] = toCanvas(eq.x + vx * span, eq.y + vy * span, sc);
+                        ctx.beginPath();
+                        ctx.moveTo(cx0, cy0);
+                        ctx.lineTo(cx1, cy1);
+                        ctx.stroke();
+                    });
+                });
+                ctx.restore();
+            }
+
+            function drawEquilibriaOverlay(sc, equilibria) {
+                ctx.save();
+                ctx.lineWidth = 2.2;
+                equilibria.forEach(eq => {
+                    const [cx, cy] = toCanvas(eq.x, eq.y, sc);
+                    ctx.beginPath();
+                    if (eq.info.kind === 'saddle') {
+                        const r = 6.5;
+                        ctx.moveTo(cx, cy - r);
+                        ctx.lineTo(cx + r, cy);
+                        ctx.lineTo(cx, cy + r);
+                        ctx.lineTo(cx - r, cy);
+                        ctx.closePath();
+                        ctx.fillStyle = '#fef3c7';
+                        ctx.strokeStyle = '#111827';
+                        ctx.fill();
+                        ctx.stroke();
+                    } else if (eq.info.kind === 'stable') {
+                        ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+                        ctx.fillStyle = '#111827';
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.fill();
+                        ctx.stroke();
+                    } else {
+                        ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+                        ctx.fillStyle = '#ffffff';
+                        ctx.strokeStyle = '#111827';
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+                });
+                ctx.restore();
+            }
+
+            function drawMarkerDot(targetCtx, cx, cy, fill = '#f59e0b') {
+                targetCtx.save();
+                targetCtx.beginPath();
+                targetCtx.arc(cx, cy, 6, 0, Math.PI * 2);
+                targetCtx.fillStyle = fill;
+                targetCtx.strokeStyle = '#111827';
+                targetCtx.lineWidth = 2;
+                targetCtx.fill();
+                targetCtx.stroke();
+                targetCtx.restore();
+            }
+
+            function getAnimatedTrajectorySample(traj) {
+                if (!traj || traj.fwd.length < 2) return null;
+                const tEnd = traj.fwd[traj.fwd.length - 1].t;
+                if (tEnd <= 0) return null;
+                // Cycle through trajectory over ~5 seconds of wall-clock animation
+                const cycleDur = 5.0;
+                const frac = (state.animClock % cycleDur) / cycleDur;
+                const tTarget = frac * tEnd;
+                let lo = 0, hi = traj.fwd.length - 1;
+                while (lo < hi) {
+                    const mid = (lo + hi) >> 1;
+                    if (traj.fwd[mid].t < tTarget) lo = mid + 1;
+                    else hi = mid;
+                }
+                return traj.fwd[lo];
+            }
+
+            function drawStoredTrajectories(sc) {
+                state.trajectories.forEach((traj, idx) => {
+                    const isLatest = idx === state.trajectories.length - 1;
+
+                    if (traj.rev.length > 1) {
+                        ctx.save();
+                        ctx.strokeStyle = isLatest ? 'rgba(37, 99, 235, 0.32)' : 'rgba(100, 116, 139, 0.25)';
+                        ctx.lineWidth = isLatest ? 2 : 1.6;
+                        ctx.beginPath();
+                        traj.rev.forEach((pt, i) => {
+                            const [cx, cy] = toCanvas(pt.x, pt.y, sc);
+                            if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+                        });
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    if (traj.fwd.length > 1) {
+                        ctx.save();
+                        const stroke = isLatest ? '#2563eb' : '#475569';
+                        ctx.strokeStyle = stroke;
+                        ctx.fillStyle = stroke;
+                        ctx.lineWidth = isLatest ? 2.5 : 1.9;
+                        ctx.beginPath();
+                        traj.fwd.forEach((pt, i) => {
+                            const [cx, cy] = toCanvas(pt.x, pt.y, sc);
+                            if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+                        });
+                        ctx.stroke();
+
+                        const midIdx = Math.min(traj.fwd.length - 1, Math.max(1, Math.floor(traj.fwd.length * 0.22)));
+                        const p0 = toCanvas(traj.fwd[midIdx - 1].x, traj.fwd[midIdx - 1].y, sc);
+                        const p1 = toCanvas(traj.fwd[midIdx].x, traj.fwd[midIdx].y, sc);
+                        const seg = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+                        if (seg > 0.5) {
+                            const ux = (p1[0] - p0[0]) / seg, uy = (p1[1] - p0[1]) / seg;
+                            const h = 7;
+                            ctx.beginPath();
+                            ctx.moveTo(p1[0], p1[1]);
+                            ctx.lineTo(p1[0] - ux * h - uy * h * 0.55, p1[1] - uy * h + ux * h * 0.55);
+                            ctx.lineTo(p1[0] - ux * h + uy * h * 0.55, p1[1] - uy * h - ux * h * 0.55);
+                            ctx.closePath();
+                            ctx.fill();
+                        }
+
+                        const [icx, icy] = toCanvas(traj.x0, traj.y0, sc);
+                        ctx.beginPath();
+                        ctx.arc(icx, icy, 3.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+
+                        // Animated traveling phase dot along each plotted trajectory when Play Flow is on
+                        if (state.flowPlaying && (!isLatest || !state.scrubPoint)) {
+                            const sample = getAnimatedTrajectorySample(traj);
+                            if (sample) {
+                                const [ax, ay] = toCanvas(sample.x, sample.y, sc);
+                                drawMarkerDot(ctx, ax, ay, isLatest ? '#f59e0b' : '#94a3b8');
+                            }
+                        }
+                    }
+                });
+
+                // Synced scrubber marker on Phase Portrait
+                if (state.scrubPoint) {
+                    const [sx, sy] = toCanvas(state.scrubPoint.x, state.scrubPoint.y, sc);
+                    drawMarkerDot(ctx, sx, sy, '#f59e0b');
+                }
+
+                // Keyboard navigation cursor
+                if (state.kbCursor) {
+                    const [kx, ky] = toCanvas(state.kbCursor.x, state.kbCursor.y, sc);
+                    ctx.save();
+                    ctx.strokeStyle = '#111827';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.arc(kx, ky, 6, 0, Math.PI * 2);
+                    ctx.moveTo(kx - 10, ky); ctx.lineTo(kx + 10, ky);
+                    ctx.moveTo(kx, ky - 10); ctx.lineTo(kx, ky + 10);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            function drawTimeSeries() {
+                tsCtx.fillStyle = '#ffffff';
+                tsCtx.fillRect(0, 0, tsWidth, tsHeight);
+                const latest = state.trajectories[state.trajectories.length - 1];
+                if (!latest || latest.fwd.length === 0) {
+                    tsSummary.textContent = 'No trajectory selected — drag across plot to scrub time';
+                    btnExportCSV.disabled = true;
+                    tsCtx.fillStyle = '#6b7280';
+                    tsCtx.font = '12px system-ui, -apple-system, sans-serif';
+                    tsCtx.textAlign = 'center';
+                    tsCtx.textBaseline = 'middle';
+                    tsCtx.fillText('Plot a trajectory on the Phase Portrait to inspect x(t) and y(t).', tsWidth / 2, tsHeight / 2);
+                    return;
+                }
+
+                btnExportCSV.disabled = false;
+                const data = latest.fwd;
+                const padL = 42, padR = 14, padT = 12, padB = 22;
+                const plotW = Math.max(40, tsWidth - padL - padR);
+                const plotH = Math.max(40, tsHeight - padT - padB);
+
+                let maxAbs = 0.5;
+                for (const pt of data) {
+                    if (Number.isFinite(pt.x)) maxAbs = Math.max(maxAbs, Math.abs(pt.x));
+                    if (Number.isFinite(pt.y)) maxAbs = Math.max(maxAbs, Math.abs(pt.y));
+                }
+                const yBound = maxAbs * 1.08;
+                const tEnd = Math.max(data[data.length - 1].t, 1e-6);
+
+                tsSummary.textContent = `(x₀=${latest.x0.toFixed(2)}, y₀=${latest.y0.toFixed(2)}) • t ∈ [0, ${tEnd.toFixed(2)}s]`;
+
+                const toX = t => padL + (t / tEnd) * plotW;
+                const toY = v => padT + plotH / 2 - (v / yBound) * (plotH / 2);
+
+                tsCtx.strokeStyle = '#cbd5e1';
+                tsCtx.lineWidth = 1;
+                tsCtx.strokeRect(padL, padT, plotW, plotH);
+                tsCtx.beginPath();
+                tsCtx.moveTo(padL, toY(0));
+                tsCtx.lineTo(padL + plotW, toY(0));
+                tsCtx.stroke();
+
+                tsCtx.fillStyle = '#334155';
+                tsCtx.font = '11px system-ui, -apple-system, sans-serif';
+                tsCtx.textAlign = 'right';
+                tsCtx.textBaseline = 'middle';
+                tsCtx.fillText(formatTick(maxAbs), padL - 5, toY(maxAbs));
+                tsCtx.fillText('0', padL - 5, toY(0));
+                tsCtx.fillText(formatTick(-maxAbs), padL - 5, toY(-maxAbs));
+
+                tsCtx.textAlign = 'left';
+                tsCtx.textBaseline = 'top';
+                tsCtx.fillText('0s', padL, padT + plotH + 4);
+                tsCtx.textAlign = 'center';
+                tsCtx.fillText(`${(tEnd / 2).toFixed(1)}s`, padL + plotW / 2, padT + plotH + 4);
+                tsCtx.textAlign = 'right';
+                tsCtx.fillText(`${tEnd.toFixed(1)}s`, padL + plotW, padT + plotH + 4);
+
+                [
+                    { key: 'x', color: '#1d4ed8', dash: [] },
+                    { key: 'y', color: '#be185d', dash: [6, 4] }
+                ].forEach(series => {
+                    tsCtx.save();
+                    tsCtx.beginPath();
+                    tsCtx.strokeStyle = series.color;
+                    tsCtx.setLineDash(series.dash);
+                    tsCtx.lineWidth = 2;
+                    data.forEach((pt, i) => {
+                        const cx = toX(pt.t);
+                        const cy = toY(pt[series.key]);
+                        if (i === 0) tsCtx.moveTo(cx, cy); else tsCtx.lineTo(cx, cy);
+                    });
+                    tsCtx.stroke();
+                    tsCtx.restore();
+                });
+
+                // Synced scrubber OR live animated time cursor
+                const activePt = state.scrubPoint || (state.flowPlaying ? getAnimatedTrajectorySample(latest) : null);
+                if (activePt) {
+                    const sx = toX(activePt.t);
+                    tsCtx.save();
+                    tsCtx.strokeStyle = '#f59e0b';
+                    tsCtx.lineWidth = 1.6;
+                    tsCtx.beginPath();
+                    tsCtx.moveTo(sx, padT);
+                    tsCtx.lineTo(sx, padT + plotH);
+                    tsCtx.stroke();
+                    tsCtx.restore();
+
+                    drawMarkerDot(tsCtx, sx, toY(activePt.x), '#1d4ed8');
+                    drawMarkerDot(tsCtx, sx, toY(activePt.y), '#be185d');
+                }
+            }
+
+            function redrawScene(reintegrate = false, dtAnim = 0) {
+                syncCanvasSizes();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, pWidth, pHeight);
+
+                if (!compileSystem()) {
+                    drawTimeSeries();
+                    return;
+                }
+
+                const sc = getScales();
+                if (!sc) {
+                    const b = getBounds();
+                    setStatus(b.error, true);
+                    drawTimeSeries();
+                    return;
+                }
+
+                const params = getParams();
+
+                if (reintegrate && state.trajectories.length > 0) {
+                    state.trajectories = state.trajectories.map(tr => ({
+                        x0: tr.x0,
+                        y0: tr.y0,
+                        fwd: integrateRK4(tr.x0, tr.y0, false, sc, params),
+                        rev: integrateRK4(tr.x0, tr.y0, true, sc, params)
+                    }));
+                }
+
+                drawGridAndAxes(sc);
+                drawDirectionField(sc, params);
+
+                if (state.flowPlaying) {
+                    stepAndDrawParticles(sc, params, dtAnim || 0.016);
+                }
+
+                if (state.showNullclines) {
+                    drawZeroContour(sc, params, 0, 'rgba(220, 38, 38, 0.85)', []);
+                    drawZeroContour(sc, params, 1, 'rgba(22, 163, 74, 0.85)', [6, 4]);
+                }
+
+                let equilibria = [];
+                if (state.showEquilibria || state.showEigen) {
+                    equilibria = findEquilibriaInView(sc, params);
+                }
+
+                if (state.showEigen) {
+                    drawEigenvectorsOverlay(sc, params, equilibria);
+                }
+
+                if (state.showEquilibria) {
+                    drawEquilibriaOverlay(sc, equilibria);
+                }
+
+                drawStoredTrajectories(sc);
+                drawTimeSeries();
+
+                if (!dtAnim) {
+                    updateStatusSummary(sc, params, equilibria);
+                }
+            }
+
+            function updateStatusSummary(sc, params, precomputedEq) {
+                if (state.compileError) return;
+                if (state.showEquilibria || state.showEigen) {
+                    const eqs = precomputedEq.length > 0 ? precomputedEq : findEquilibriaInView(sc, params);
+                    if (eqs.length === 0) {
+                        const originInfo = analyzeJacobian(computeJacobian(0, 0, params));
+                        setStatus(`No critical points in view. Jacobian at (0,0): ${originInfo.summary}`);
+                    } else if (eqs.length === 1) {
+                        const eq = eqs[0];
+                        const eigNote = (state.showEigen && eq.info.vectors.length === 0) ? ' [no real eigenvectors]' : '';
+                        setStatus(`(${eq.x.toFixed(2)}, ${eq.y.toFixed(2)}): ${eq.info.summary}${eigNote}`);
+                    } else {
+                        const brief = eqs.slice(0, 3)
+                            .map(e => `(${e.x.toFixed(2)}, ${e.y.toFixed(2)}) ${e.info.type}`)
+                            .join(' • ');
+                        const more = eqs.length > 3 ? ` (+${eqs.length - 3} more)` : '';
+                        setStatus(`${eqs.length} critical points: ${brief}${more}`);
+                    }
+                } else if (state.trajectories.length > 0) {
+                    const last = state.trajectories[state.trajectories.length - 1];
+                    setStatus(`Plotted ${state.trajectories.length} curve(s). Latest: (${last.x0.toFixed(2)}, ${last.y0.toFixed(2)}).`);
+                } else {
+                    setStatus('Ready — tap/click the phase plane or press Play Flow.');
+                }
+            }
+
+            /* =====================================================================
+               6. Animation Loop Control (Accessible Pause/Play, No aria-pressed)
+               ===================================================================== */
+            function animTick(now) {
+                if (!state.flowPlaying) return;
+                const dt = state.lastFrameTs ? Math.min((now - state.lastFrameTs) / 1000, 0.05) : 0.016;
+                state.lastFrameTs = now;
+                const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                state.animClock += dt * (reduced ? 0.35 : 1.0);
+                redrawScene(false, dt);
+                state.rafId = requestAnimationFrame(animTick);
+            }
+
+            function setFlowPlaying(play) {
+                state.flowPlaying = play;
+                if (play) {
+                    btnPlayFlow.innerHTML = '<span aria-hidden="true">⏸ </span>Pause Flow';
+                    state.lastFrameTs = 0;
+                    const sc = getScales();
+                    if (sc) initParticles(sc);
+                    state.rafId = requestAnimationFrame(animTick);
+                } else {
+                    btnPlayFlow.innerHTML = '<span aria-hidden="true">▶ </span>Play Flow';
+                    if (state.rafId) cancelAnimationFrame(state.rafId);
+                    state.rafId = null;
+                    redrawScene(false);
+                }
+            }
+
+            btnPlayFlow.addEventListener('click', () => setFlowPlaying(!state.flowPlaying));
+
+            /* =====================================================================
+               7. Shareable URL State (?fx=...&fy=...)
+               ===================================================================== */
+            function buildShareQuery() {
+                const params = new URLSearchParams();
+                params.set('fx', document.getElementById('eqnX').value.trim());
+                params.set('fy', document.getElementById('eqnY').value.trim());
+                params.set('xmin', document.getElementById('xmin').value);
+                params.set('xmax', document.getElementById('xmax').value);
+                params.set('ymin', document.getElementById('ymin').value);
+                params.set('ymax', document.getElementById('ymax').value);
+                params.set('a', document.getElementById('pA').value);
+                params.set('b', document.getElementById('pB').value);
+                params.set('c', document.getElementById('pC').value);
+                params.set('maxT', document.getElementById('maxT').value);
+                params.set('dt', document.getElementById('dtStep').value);
+                if (state.showNullclines) params.set('nc', '1');
+                if (state.showEigen) params.set('eg', '1');
+                if (state.showEquilibria) params.set('eq', '1');
+                if (state.trajectories.length > 0) {
+                    const icStr = state.trajectories.slice(-5)
+                        .map(t => `${Number(t.x0.toFixed(4))},${Number(t.y0.toFixed(4))}`)
+                        .join(';');
+                    params.set('ic', icStr);
+                }
+                return params.toString();
+            }
+
+            function scheduleURLSync() {
+                if (state.urlTimer) clearTimeout(state.urlTimer);
+                state.urlTimer = setTimeout(() => {
+                    try {
+                        const q = buildShareQuery();
+                        const newUrl = `${window.location.pathname}?${q}${window.location.hash || ''}`;
+                        window.history.replaceState(null, '', newUrl);
+                    } catch (_) {
+                        // Ignore SecurityError when opened directly via restricted file:// origins
+                    }
+                }, 250);
+            }
+
+            function syncSliderBoundsToValue(sliderEl, val) {
+                if (!Number.isFinite(val)) return;
+                const curMin = parseFloat(sliderEl.min);
+                const curMax = parseFloat(sliderEl.max);
+                if (val < curMin) sliderEl.min = String(Math.floor(val - 2));
+                if (val > curMax) sliderEl.max = String(Math.ceil(val + 2));
+                sliderEl.value = String(val);
+            }
+
+            function loadFromURLIfPresent() {
+                if (!window.location || !window.location.search) return false;
+                const sp = new URLSearchParams(window.location.search);
+                if (!sp.has('fx') && !sp.has('fy')) return false;
+
+                const customOpt = document.querySelector('#presets option[value="custom"]');
+                if (customOpt) customOpt.hidden = false;
+                document.getElementById('presets').value = 'custom';
+
+                if (sp.has('fx')) document.getElementById('eqnX').value = sp.get('fx');
+                if (sp.has('fy')) document.getElementById('eqnY').value = sp.get('fy');
+
+                const mapIds = [
+                    ['xmin', 'xmin'], ['xmax', 'xmax'], ['ymin', 'ymin'], ['ymax', 'ymax'],
+                    ['a', 'pA'], ['b', 'pB'], ['c', 'pC'], ['maxT', 'maxT'], ['dt', 'dtStep']
+                ];
+                for (const [k, id] of mapIds) {
+                    if (sp.has(k) && Number.isFinite(Number(sp.get(k)))) {
+                        document.getElementById(id).value = sp.get(k);
+                    }
+                }
+
+                syncSliderBoundsToValue(document.getElementById('pASlider'), parseFloat(document.getElementById('pA').value));
+                syncSliderBoundsToValue(document.getElementById('pBSlider'), parseFloat(document.getElementById('pB').value));
+                syncSliderBoundsToValue(document.getElementById('pCSlider'), parseFloat(document.getElementById('pC').value));
+
+                const b = getBounds();
+                if (b.valid) state.defaultBounds = { xmin: b.xmin, xmax: b.xmax, ymin: b.ymin, ymax: b.ymax };
+
+                const setToggle = (btnId, prop, on) => {
+                    state[prop] = on;
+                    document.getElementById(btnId).setAttribute('aria-pressed', String(on));
+                };
+                setToggle('btnNullclines', 'showNullclines', sp.get('nc') === '1');
+                setToggle('btnEigen', 'showEigen', sp.get('eg') === '1');
+                setToggle('btnEquilibria', 'showEquilibria', sp.get('eq') === '1');
+
+                if (sp.has('ic') && compileSystem()) {
+                    syncCanvasSizes();
+                    const sc = getScales();
+                    const params = getParams();
+                    if (sc) {
+                        const pairs = sp.get('ic').split(';');
+                        for (const pair of pairs) {
+                            const [xs, ys] = pair.split(',');
+                            const x0 = parseFloat(xs), y0 = parseFloat(ys);
+                            if (Number.isFinite(x0) && Number.isFinite(y0)) {
+                                state.trajectories.push({
+                                    x0, y0,
+                                    fwd: integrateRK4(x0, y0, false, sc, params),
+                                    rev: integrateRK4(x0, y0, true, sc, params)
+                                });
+                                document.getElementById('icX').value = x0;
+                                document.getElementById('icY').value = y0;
+                            }
+                        }
+                    }
+                }
+                return true;
+            }
+
+            /* =====================================================================
+               8. Pan, Pinch-to-Zoom, Wheel Zoom & Bifurcation Sliders
+               ===================================================================== */
+            function zoomAroundPoint(factor, pivotX, pivotY, reintegrateNow = true) {
+                const b = getBounds();
+                if (!b.valid) return;
+                const newXMin = pivotX - (pivotX - b.xmin) * factor;
+                const newXMax = pivotX + (b.xmax - pivotX) * factor;
+                const newYMin = pivotY - (pivotY - b.ymin) * factor;
+                const newYMax = pivotY + (b.ymax - pivotY) * factor;
+                if (newXMax - newXMin < 1e-4 || newXMax - newXMin > 1e6) return;
+                setBoundsInputs(newXMin, newXMax, newYMin, newYMax);
+                if (state.flowPlaying) {
+                    const sc = getScales();
+                    if (sc) initParticles(sc);
+                }
+                redrawScene(reintegrateNow);
+                scheduleURLSync();
+            }
+
+            function setInteractionMode(mode) {
+                state.interactionMode = mode;
+                const isPlot = mode === 'plot';
+                document.getElementById('btnModePlot').setAttribute('aria-pressed', String(isPlot));
+                document.getElementById('btnModePan').setAttribute('aria-pressed', String(!isPlot));
+                canvas.classList.toggle('pan-mode', !isPlot);
+            }
+
+            document.getElementById('btnModePlot').addEventListener('click', () => setInteractionMode('plot'));
+            document.getElementById('btnModePan').addEventListener('click', () => setInteractionMode('pan'));
+
+            document.getElementById('btnZoomIn').addEventListener('click', () => {
+                const b = getBounds();
+                if (!b.valid) return;
+                zoomAroundPoint(0.75, 0.5 * (b.xmin + b.xmax), 0.5 * (b.ymin + b.ymax), true);
+            });
+
+            document.getElementById('btnZoomOut').addEventListener('click', () => {
+                const b = getBounds();
+                if (!b.valid) return;
+                zoomAroundPoint(1 / 0.75, 0.5 * (b.xmin + b.xmax), 0.5 * (b.ymin + b.ymax), true);
+            });
+
+            document.getElementById('btnResetView').addEventListener('click', () => {
+                const db = state.defaultBounds;
+                setBoundsInputs(db.xmin, db.xmax, db.ymin, db.ymax);
+                redrawScene(true);
+                scheduleURLSync();
+            });
+
+            // Wheel / Trackpad pinch zoom centered on cursor
+            canvas.addEventListener('wheel', e => {
+                const sc = getScales();
+                if (!sc) return;
+                e.preventDefault();
+                const rect = canvas.getBoundingClientRect();
+                const [mx, my] = fromCanvas(e.clientX - rect.left, e.clientY - rect.top, sc);
+                const factor = Math.exp(Math.max(-0.35, Math.min(0.35, e.deltaY * 0.0015)));
+                zoomAroundPoint(factor, mx, my, false);
+
+                if (state.wheelTimer) clearTimeout(state.wheelTimer);
+                state.wheelTimer = setTimeout(() => redrawScene(true), 140);
+            }, { passive: false });
+
+            // Two-finger touch pinch-to-zoom & pan (never blocks 1-finger page scroll in Plot mode!)
+            canvas.addEventListener('touchstart', e => {
+                if (e.touches.length === 2) {
+                    const b = getBounds();
+                    if (!b.valid) return;
+                    e.preventDefault();
+                    state.drag = null;
+                    const rect = canvas.getBoundingClientRect();
+                    const t0 = e.touches[0], t1 = e.touches[1];
+                    state.pinch = {
+                        dist: Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY)),
+                        midX: 0.5 * (t0.clientX + t1.clientX) - rect.left,
+                        midY: 0.5 * (t0.clientY + t1.clientY) - rect.top,
+                        bounds: { ...b }
+                    };
+                }
+            }, { passive: false });
+
+            canvas.addEventListener('touchmove', e => {
+                if (e.touches.length === 2 && state.pinch) {
+                    e.preventDefault();
+                    const sc = getScales();
+                    if (!sc) return;
+                    const rect = canvas.getBoundingClientRect();
+                    const t0 = e.touches[0], t1 = e.touches[1];
+                    const newDist = Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+                    const newMidX = 0.5 * (t0.clientX + t1.clientX) - rect.left;
+                    const newMidY = 0.5 * (t0.clientY + t1.clientY) - rect.top;
+
+                    const factor = state.pinch.dist / newDist;
+                    const sb = state.pinch.bounds;
+
+                    // Compute initial scale for sb
+                    const pad = 28;
+                    const innerW = Math.max(40, pWidth - pad * 1.6);
+                    const innerH = Math.max(40, pHeight - pad * 1.5);
+                    const xRange = sb.xmax - sb.xmin, yRange = sb.ymax - sb.ymin;
+                    const baseScale = (xRange / yRange > innerW / innerH) ? (innerW / xRange) : (innerH / yRange);
+
+                    const dxMath = (newMidX - state.pinch.midX) / baseScale * factor;
+                    const dyMath = -(newMidY - state.pinch.midY) / baseScale * factor;
+
+                    const cxMath = 0.5 * (sb.xmin + sb.xmax);
+                    const cyMath = 0.5 * (sb.ymin + sb.ymax);
+                    const halfX = 0.5 * xRange * factor;
+                    const halfY = 0.5 * yRange * factor;
+
+                    setBoundsInputs(
+                        cxMath - halfX - dxMath,
+                        cxMath + halfX - dxMath,
+                        cyMath - halfY - dyMath,
+                        cyMath + halfY - dyMath
+                    );
+                    redrawScene(false);
+                }
+            }, { passive: false });
+
+            canvas.addEventListener('touchend', e => {
+                if (state.pinch && e.touches.length < 2) {
+                    state.pinch = null;
+                    redrawScene(true);
+                    scheduleURLSync();
+                }
+            });
+
+            // Bifurcation Parameter Sliders <-> Number Inputs Sync
+            [
+                ['pA', 'pASlider'],
+                ['pB', 'pBSlider'],
+                ['pC', 'pCSlider']
+            ].forEach(([numId, sliderId]) => {
+                const numEl = document.getElementById(numId);
+                const sliderEl = document.getElementById(sliderId);
+
+                sliderEl.addEventListener('input', () => {
+                    numEl.value = sliderEl.value;
+                    redrawScene(true);
+                    scheduleURLSync();
+                });
+
+                numEl.addEventListener('input', () => {
+                    const val = parseFloat(numEl.value);
+                    syncSliderBoundsToValue(sliderEl, val);
+                    redrawScene(true);
+                    scheduleURLSync();
+                });
+            });
+
+            /* =====================================================================
+               9. Controls, Unified Pointer Events, Synced Scrubber & Exports
+               ===================================================================== */
+            function addTrajectoryAt(x, y) {
+                if (!compileSystem()) return;
+                const sc = getScales();
+                if (!sc) return;
+                const params = getParams();
+                document.getElementById('icX').value = Number(x.toFixed(3));
+                document.getElementById('icY').value = Number(y.toFixed(3));
+                state.trajectories.push({
+                    x0: x,
+                    y0: y,
+                    fwd: integrateRK4(x, y, false, sc, params),
+                    rev: integrateRK4(x, y, true, sc, params)
+                });
+                state.scrubPoint = null;
+                redrawScene(false);
+                scheduleURLSync();
+            }
+
+            function positionTooltip(ttEl, wrapEl, xPx, yPx) {
+                const wrapW = wrapEl.clientWidth;
+                const wrapH = wrapEl.clientHeight;
+                const ttW = ttEl.offsetWidth || 110;
+                const ttH = ttEl.offsetHeight || 54;
+                let left = xPx + 14;
+                let top = yPx + 14;
+                if (left + ttW > wrapW - 4) left = Math.max(4, xPx - ttW - 12);
+                if (top + ttH > wrapH - 4) top = Math.max(4, yPx - ttH - 12);
+                ttEl.style.left = `${left}px`;
+                ttEl.style.top = `${top}px`;
+            }
+
+            function loadPreset() {
+                const val = document.getElementById('presets').value;
+                const p = presetList[val];
+                if (!p) return;
+                document.getElementById('eqnX').value = p.eqnX;
+                document.getElementById('eqnY').value = p.eqnY;
+                setBoundsInputs(p.xmin, p.xmax, p.ymin, p.ymax);
+                state.defaultBounds = { xmin: p.xmin, xmax: p.xmax, ymin: p.ymin, ymax: p.ymax };
+
+                document.getElementById('pA').value = p.a;
+                document.getElementById('pB').value = p.b;
+                document.getElementById('pC').value = p.c;
+                syncSliderBoundsToValue(document.getElementById('pASlider'), p.a);
+                syncSliderBoundsToValue(document.getElementById('pBSlider'), p.b);
+                syncSliderBoundsToValue(document.getElementById('pCSlider'), p.c);
+
+                document.getElementById('icX').value = p.icX;
+                document.getElementById('icY').value = p.icY;
+                state.trajectories = [];
+                state.kbCursor = null;
+                state.scrubPoint = null;
+                ttP.style.display = 'none';
+                ttTS.style.display = 'none';
+                if (state.flowPlaying) {
+                    const sc = getScales();
+                    if (sc) initParticles(sc);
+                }
+                redrawScene(false);
+                scheduleURLSync();
+            }
+
+            document.getElementById('presets').addEventListener('change', loadPreset);
+
+            ['eqnX', 'eqnY', 'maxT', 'dtStep', 'xmin', 'xmax', 'ymin', 'ymax'].forEach(id => {
+                document.getElementById(id).addEventListener('input', () => {
+                    redrawScene(true);
+                    scheduleURLSync();
+                });
+            });
+
+            document.getElementById('btnPlotIC').addEventListener('click', () => {
+                const x0 = parseFloat(document.getElementById('icX').value);
+                const y0 = parseFloat(document.getElementById('icY').value);
+                if (!Number.isFinite(x0) || !Number.isFinite(y0)) {
+                    setStatus('Initial condition (x₀, y₀) must be valid numbers.', true);
+                    return;
+                }
+                addTrajectoryAt(x0, y0);
+            });
+
+            document.getElementById('btnClear').addEventListener('click', () => {
+                state.trajectories = [];
+                state.scrubPoint = null;
+                ttP.style.display = 'none';
+                ttTS.style.display = 'none';
+                redrawScene(false);
+                scheduleURLSync();
+            });
+
+            function bindToggle(btnId, prop) {
+                const btn = document.getElementById(btnId);
+                btn.addEventListener('click', () => {
+                    state[prop] = !state[prop];
+                    btn.setAttribute('aria-pressed', String(state[prop]));
+                    redrawScene(false);
+                    scheduleURLSync();
+                });
+            }
+            bindToggle('btnNullclines', 'showNullclines');
+            bindToggle('btnEigen', 'showEigen');
+            bindToggle('btnEquilibria', 'showEquilibria');
+
+            document.getElementById('btnExportCSV').addEventListener('click', () => {
+                const latest = state.trajectories[state.trajectories.length - 1];
+                if (!latest || latest.fwd.length === 0) return;
+                const csv = 'time,x,y\n' + latest.fwd
+                    .map(d => `${d.t.toFixed(4)},${d.x.toFixed(6)},${d.y.toFixed(6)}`)
+                    .join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'trajectory.csv';
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            });
+
+            document.getElementById('btnSavePNG').addEventListener('click', () => {
+                const link = document.createElement('a');
+                link.download = 'phase-portrait.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+
+            document.getElementById('btnShareURL').addEventListener('click', async () => {
+                const query = buildShareQuery();
+                const base = window.location.href.split('?')[0].split('#')[0];
+                const shareUrl = `${base}?${query}`;
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(shareUrl);
+                        setStatus('Shareable link copied to clipboard!');
+                    } else {
+                        throw new Error('Clipboard unavailable');
+                    }
+                } catch (_) {
+                    window.prompt('Copy shareable Phase Portrait URL:', shareUrl);
+                }
+            });
+
+            // Phase Portrait Pointer Interaction (Plot + Pan + Bidirectional Hover Sync)
+            canvas.addEventListener('pointerdown', e => {
+                if (state.pinch) return;
+                if (e.button !== undefined && e.button !== 0) return;
+                const b = getBounds();
+                if (!b.valid) return;
+                const sc = getScales();
+                state.drag = {
+                    pointerId: e.pointerId,
+                    pointerType: e.pointerType || 'mouse',
+                    startX: e.clientX,
+                    startY: e.clientY,
+                    moved: 0,
+                    scale: sc ? sc.scale : 1,
+                    startBounds: { ...b }
+                };
+                if (e.pointerType !== 'touch' || state.interactionMode === 'pan') {
+                    if (canvas.setPointerCapture) {
+                        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+                    }
+                }
+            });
+
+            canvas.addEventListener('pointermove', e => {
+                if (state.pinch) return;
+
+                // Handle active pan drag (mouse drag always pans if moved > 6px; touch pans in 'pan' mode)
+                if (state.drag && state.drag.pointerId === e.pointerId) {
+                    const dxPx = e.clientX - state.drag.startX;
+                    const dyPx = e.clientY - state.drag.startY;
+                    state.drag.moved = Math.hypot(dxPx, dyPx);
+
+                    const canPan = state.interactionMode === 'pan' || state.drag.pointerType !== 'touch' || e.shiftKey;
+                    if (canPan && state.drag.moved > 6) {
+                        canvas.classList.add('is-dragging');
+                        ttP.style.display = 'none';
+                        const sb = state.drag.startBounds;
+                        const dxMath = dxPx / state.drag.scale;
+                        const dyMath = -dyPx / state.drag.scale;
+                        setBoundsInputs(
+                            sb.xmin - dxMath,
+                            sb.xmax - dxMath,
+                            sb.ymin - dyMath,
+                            sb.ymax - dyMath
+                        );
+                        redrawScene(false);
+                        return;
+                    }
+                }
+
+                // Hover inspection + bidirectional sync to Time-Series plot
+                const latest = state.trajectories[state.trajectories.length - 1];
+                if (!latest || latest.fwd.length === 0) return;
+                const sc = getScales();
+                if (!sc) return;
+
+                const rect = canvas.getBoundingClientRect();
+                const cx = e.clientX - rect.left;
+                const cy = e.clientY - rect.top;
+                const [mx, my] = fromCanvas(cx, cy, sc);
+
+                let nearest = latest.fwd[0];
+                let minDistSq = Infinity;
+                for (const p of latest.fwd) {
+                    const d = (p.x - mx) ** 2 + (p.y - my) ** 2;
+                    if (d < minDistSq) { minDistSq = d; nearest = p; }
+                }
+
+                const snapThreshold = ((sc.b.xmax - sc.b.xmin) * 0.05) ** 2;
+                if (minDistSq < snapThreshold) {
+                    state.scrubPoint = nearest;
+                    const [ncx, ncy] = toCanvas(nearest.x, nearest.y, sc);
+                    ttP.textContent = '';
+                    ttP.insertAdjacentHTML('beforeend',
+                        `t: ${nearest.t.toFixed(2)}s<br>x: ${nearest.x.toFixed(3)}<br>y: ${nearest.y.toFixed(3)}`);
+                    ttP.style.display = 'block';
+                    positionTooltip(ttP, canvas.parentElement, ncx, ncy);
+                    if (!state.flowPlaying) redrawScene(false);
+                } else if (state.scrubPoint) {
+                    state.scrubPoint = null;
+                    ttP.style.display = 'none';
+                    if (!state.flowPlaying) redrawScene(false);
+                } else {
+                    ttP.style.display = 'none';
+                }
+            });
+
+            canvas.addEventListener('pointerup', e => {
+                if (!state.drag || state.drag.pointerId !== e.pointerId) return;
+                const drag = state.drag;
+                state.drag = null;
+                canvas.classList.remove('is-dragging');
+
+                const wasPanned = (state.interactionMode === 'pan' || drag.pointerType !== 'touch' || e.shiftKey) && drag.moved > 6;
+                if (wasPanned) {
+                    redrawScene(true);
+                    scheduleURLSync();
+                    return;
+                }
+
+                // In Plot mode, a clean tap/click (< 10px movement) launches a trajectory
+                if (state.interactionMode === 'plot' && drag.moved <= 10 && !state.pinch) {
+                    const sc = getScales();
+                    if (!sc) return;
+                    const rect = canvas.getBoundingClientRect();
+                    const [x, y] = fromCanvas(e.clientX - rect.left, e.clientY - rect.top, sc);
+                    state.kbCursor = null;
+                    addTrajectoryAt(x, y);
+                }
+            });
+
+            canvas.addEventListener('pointercancel', () => {
+                state.drag = null;
+                canvas.classList.remove('is-dragging');
+            });
+
+            canvas.addEventListener('pointerleave', () => {
+                ttP.style.display = 'none';
+                if (state.scrubPoint) {
+                    state.scrubPoint = null;
+                    if (!state.flowPlaying) redrawScene(false);
+                }
+            });
+
+            // Keyboard interaction on Phase Portrait canvas
+            canvas.addEventListener('focus', () => {
+                if (!state.kbCursor) {
+                    const sc = getScales();
+                    if (sc) {
+                        state.kbCursor = {
+                            x: 0.5 * (sc.b.xmin + sc.b.xmax),
+                            y: 0.5 * (sc.b.ymin + sc.b.ymax)
+                        };
+                        if (!state.flowPlaying) redrawScene(false);
+                    }
+                }
+            });
+
+            canvas.addEventListener('blur', () => {
+                if (state.kbCursor) {
+                    state.kbCursor = null;
+                    if (!state.flowPlaying) redrawScene(false);
+                }
+            });
+
+            canvas.addEventListener('keydown', e => {
+                const sc = getScales();
+                if (!sc) return;
+                if (!state.kbCursor) {
+                    state.kbCursor = {
+                        x: 0.5 * (sc.b.xmin + sc.b.xmax),
+                        y: 0.5 * (sc.b.ymin + sc.b.ymax)
+                    };
+                }
+                const stepX = (sc.b.xmax - sc.b.xmin) * (e.shiftKey ? 0.1 : 0.03);
+                const stepY = (sc.b.ymax - sc.b.ymin) * (e.shiftKey ? 0.1 : 0.03);
+
+                if (e.key === 'ArrowRight') { state.kbCursor.x += stepX; e.preventDefault(); redrawScene(false); }
+                else if (e.key === 'ArrowLeft') { state.kbCursor.x -= stepX; e.preventDefault(); redrawScene(false); }
+                else if (e.key === 'ArrowUp') { state.kbCursor.y += stepY; e.preventDefault(); redrawScene(false); }
+                else if (e.key === 'ArrowDown') { state.kbCursor.y -= stepY; e.preventDefault(); redrawScene(false); }
+                else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomAroundPoint(0.8, state.kbCursor.x, state.kbCursor.y, true); }
+                else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomAroundPoint(1.25, state.kbCursor.x, state.kbCursor.y, true); }
+                else if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    addTrajectoryAt(state.kbCursor.x, state.kbCursor.y);
+                }
+            });
+
+            // Time-Series Scrubbing -> Highlights corresponding (x(t), y(t)) on Phase Portrait!
+            function updateTsScrubber(e) {
+                const latest = state.trajectories[state.trajectories.length - 1];
+                if (!latest || latest.fwd.length === 0) return;
+                const rect = tsCanvas.getBoundingClientRect();
+                const cx = e.clientX - rect.left;
+                const cy = e.clientY - rect.top;
+                const padL = 42, padR = 14;
+                const plotW = Math.max(40, tsWidth - padL - padR);
+                const ratio = Math.max(0, Math.min(1, (cx - padL) / plotW));
+                const tTarget = ratio * latest.fwd[latest.fwd.length - 1].t;
+
+                let lo = 0, hi = latest.fwd.length - 1;
+                while (lo < hi) {
+                    const mid = (lo + hi) >> 1;
+                    if (latest.fwd[mid].t < tTarget) lo = mid + 1;
+                    else hi = mid;
+                }
+                const pt = latest.fwd[lo];
+                if (pt) {
+                    state.scrubPoint = pt;
+                    ttTS.textContent = '';
+                    ttTS.insertAdjacentHTML('beforeend',
+                        `t: ${pt.t.toFixed(2)}s<br>x: ${pt.x.toFixed(3)}<br>y: ${pt.y.toFixed(3)}`);
+                    ttTS.style.display = 'block';
+                    positionTooltip(ttTS, tsCanvas.parentElement, cx, cy);
+                    if (!state.flowPlaying) redrawScene(false);
+                }
+            }
+
+            tsCanvas.addEventListener('pointerdown', updateTsScrubber);
+            tsCanvas.addEventListener('pointermove', updateTsScrubber);
+            tsCanvas.addEventListener('pointerleave', () => {
+                ttTS.style.display = 'none';
+                if (state.scrubPoint) {
+                    state.scrubPoint = null;
+                    if (!state.flowPlaying) redrawScene(false);
+                }
+            });
+
+            const ro = new ResizeObserver(() => {
+                if (!state.flowPlaying) redrawScene(false);
+            });
+            ro.observe(canvas);
+            ro.observe(tsCanvas);
+
+            loadFromURLIfPresent();
+            redrawScene(false);
+        })();
+    </script>
+</body>
+</html>
