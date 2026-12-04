@@ -590,15 +590,18 @@
         }
 
         /* =====================================================================
-           Smartwatch Mode ("Boilermaker Watch Ultra" 49mm Titanium Edition)
+           Smartwatch Mode: Full-Bleed Watch Face + Minimal Translucent HUD
+           (Works on round WearOS/Galaxy/Pixel faces & rectangular Apple Watch)
            ===================================================================== */
         body.watch-mode {
-            background: radial-gradient(circle at 50% 45%, #272b36 0%, #0d1017 100%);
-            block-size: auto;
-            min-block-size: 100dvh;
-            overflow-y: auto;
+            background: #060913;
+            block-size: 100dvh;
+            inline-size: 100dvw;
+            overflow: hidden;
+            user-select: none;
         }
 
+        body.watch-mode > header,
         body.watch-mode .controls-sidebar,
         body.watch-mode #tsCard,
         body.watch-mode #portraitCard > .card-header,
@@ -606,216 +609,155 @@
             display: none !important;
         }
 
+        body.watch-mode .dashboard,
         body.watch-mode .viz-area {
-            justify-content: center;
-            align-items: center;
-            padding: 4.5rem 1.5rem 5.5rem;
-            background: transparent;
-            overflow: visible;
+            padding: 0 !important;
+            margin: 0 !important;
+            width: 100dvw;
+            height: 100dvh;
+            overflow: hidden;
+            background: #060913;
         }
 
         body.watch-mode #portraitCard {
-            width: 248px;
-            padding: 14px 14px 12px;
-            border-radius: 52px;
-            background: linear-gradient(145deg, #1b1e26 0%, #07090e 100%);
-            border: 4px solid #8c7851;
-            box-shadow:
-                0 0 0 2px #ceb888,
-                0 0 0 6px #1f242d,
-                0 24px 50px rgba(0, 0, 0, 0.75),
-                inset 0 0 12px rgba(255, 255, 255, 0.08);
-            position: relative;
-            margin-block: 42px;
+            position: fixed;
+            inset: 0;
+            width: 100dvw;
+            height: 100dvh;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+            background: #060913;
         }
 
-        /* Top and Bottom Woven Watch Straps with Purdue Gold Stitching */
-        body.watch-mode #portraitCard::before,
-        body.watch-mode #portraitCard::after {
-            content: "";
-            position: absolute;
-            left: 50%;
-            translate: -50% 0;
-            width: 136px;
-            height: 56px;
-            background:
-                repeating-linear-gradient(
-                    0deg,
-                    #181b22 0px,
-                    #181b22 5px,
-                    #222733 5px,
-                    #222733 10px
-                );
-            border-inline: 3px dashed rgba(206, 184, 136, 0.55);
-            box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.7);
-            z-index: 0;
+        body.watch-mode .canvas-wrap {
+            width: 100%;
+            height: 100%;
         }
 
-        body.watch-mode #portraitCard::before {
-            bottom: calc(100% + 5px);
-            border-radius: 18px 18px 4px 4px;
-        }
-
-        body.watch-mode #portraitCard::after {
-            top: calc(100% + 5px);
-            border-radius: 4px 4px 18px 18px;
+        body.watch-mode #portrait {
+            width: 100%;
+            height: 100%;
+            aspect-ratio: auto;
+            border: none;
+            border-radius: 0;
+            background: #060913;
         }
 
         body.watch-mode .watch-only {
             display: flex;
         }
 
-        .watch-top-bar {
-            justify-content: space-between;
+        /* Centered 12-o'clock and 6-o'clock HUD clusters stay inside round & square bezels */
+        .watch-hud-top,
+        .watch-hud-bottom {
+            position: fixed;
+            left: 50%;
+            translate: -50% 0;
+            z-index: 30;
             align-items: center;
-            padding: 2px 8px 6px;
+            justify-content: center;
+            gap: 4px;
+            padding: 3px 5px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            max-width: 92dvw;
+        }
+
+        .watch-hud-top {
+            top: max(6px, env(safe-area-inset-top, 6px));
+        }
+
+        .watch-hud-bottom {
+            bottom: max(6px, env(safe-area-inset-bottom, 6px));
+        }
+
+        body.watch-mode.watch-hud-idle .watch-hud-top,
+        body.watch-mode.watch-hud-idle .watch-hud-bottom {
+            opacity: 0.52;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .watch-hud-top,
+            .watch-hud-bottom,
+            .watch-toast {
+                transition: opacity 0.25s ease;
+            }
+        }
+
+        body.watch-mode .watch-pill {
+            min-block-size: 28px;
+            min-inline-size: 28px;
+            padding: 3px 8px;
             font-size: 0.68rem;
             font-weight: 700;
-            letter-spacing: 0.02em;
-            color: #e2e8f0;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .watch-vitals {
-            color: #fb7185;
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-            font-size: 0.65rem;
-            max-width: 145px;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            line-height: 1.1;
+            border-radius: 999px;
+            background: rgba(30, 41, 59, 0.9);
+            color: #f8fafc;
+            border: 1px solid rgba(148, 163, 184, 0.4);
             white-space: nowrap;
+            letter-spacing: -0.01em;
         }
 
-        .watch-clock {
+        body.watch-mode .watch-pill[aria-pressed="true"],
+        body.watch-mode .watch-pill.is-active {
+            background: var(--purdue-gold);
+            color: #000000;
+            border-color: var(--purdue-gold);
+        }
+
+        body.watch-mode .watch-pill-dial {
             color: var(--purdue-gold);
+            border-color: rgba(206, 184, 136, 0.55);
         }
 
-        body.watch-mode #portrait {
-            aspect-ratio: 1 / 1;
-            border-radius: 26px;
-            border: 1px solid #1e293b;
-            background: #060913;
+        body.watch-mode .watch-pill-exit {
+            padding-inline: 7px;
+            color: #cbd5e1;
         }
 
         .watch-toast {
-            position: absolute;
-            top: 8px;
+            position: fixed;
+            top: 44px;
             left: 50%;
             translate: -50% 0;
             background: rgba(206, 184, 136, 0.95);
             color: #000000;
-            font-size: 0.66rem;
+            font-size: 0.7rem;
             font-weight: 800;
-            padding: 2px 9px;
+            padding: 3px 11px;
             border-radius: 999px;
             pointer-events: none;
             opacity: 0;
-            z-index: 30;
+            z-index: 40;
             white-space: nowrap;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
         }
 
         .watch-toast.is-visible {
             opacity: 1;
         }
 
-        @media (prefers-reduced-motion: no-preference) {
-            .watch-toast {
-                transition: opacity 0.2s ease;
+        /* Ultra-compact sizing on tiny physical watch viewports (<= 230px) */
+        @media (max-width: 230px), (max-height: 230px) {
+            body.watch-mode .watch-pill {
+                min-block-size: 24px;
+                min-inline-size: 24px;
+                padding: 2px 6px;
+                font-size: 0.6rem;
             }
-        }
-
-        .watch-dock {
-            display: grid !important;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 4px;
-            margin-top: 7px;
-            padding-inline: 2px;
-        }
-
-        body.watch-mode .watch-dock-btn {
-            min-block-size: 28px;
-            padding: 3px 2px;
-            font-size: 0.63rem;
-            border-radius: 999px;
-            background: #1e293b;
-            color: #f8fafc;
-            border: 1px solid #475569;
-            letter-spacing: -0.01em;
-        }
-
-        body.watch-mode .watch-dock-btn[aria-pressed="true"],
-        body.watch-mode .watch-dock-btn.is-active {
-            background: var(--purdue-gold);
-            color: #000000;
-            border-color: var(--purdue-gold);
-        }
-
-        /* Knurled Digital Crown & Side Action Button */
-        .watch-crown {
-            position: absolute;
-            right: -19px;
-            top: 56px;
-            width: 14px;
-            height: 44px;
-            padding: 0;
-            min-block-size: 44px;
-            border-radius: 4px 7px 7px 4px;
-            border: 1.5px solid #8c7851;
-            background:
-                repeating-linear-gradient(
-                    0deg,
-                    #ceb888 calc(0px + var(--crown-offset, 0px)),
-                    #ceb888 calc(3px + var(--crown-offset, 0px)),
-                    #5b4d32 calc(3px + var(--crown-offset, 0px)),
-                    #5b4d32 calc(6px + var(--crown-offset, 0px))
-                );
-            box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6);
-            cursor: ns-resize;
-            touch-action: none;
-            z-index: 20;
-        }
-
-        .watch-crown::after,
-        .watch-side-btn::after {
-            content: "";
-            position: absolute;
-            inset: -8px;
-        }
-
-        .watch-side-btn {
-            position: absolute;
-            right: -15px;
-            top: 118px;
-            width: 10px;
-            height: 28px;
-            padding: 0;
-            min-block-size: 28px;
-            border-radius: 2px 5px 5px 2px;
-            border: 1px solid #64748b;
-            background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
-            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.55);
-            cursor: pointer;
-            z-index: 20;
-        }
-
-        .watch-spec-caption {
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            gap: 3px;
-            margin-top: 18px;
-            color: #cbd5e1;
-            font-size: 0.74rem;
-            max-width: 340px;
-        }
-
-        .watch-spec-caption strong {
-            color: var(--purdue-gold);
-            letter-spacing: 0.08em;
-            font-size: 0.7rem;
+            .watch-hud-top,
+            .watch-hud-bottom {
+                gap: 3px;
+                padding: 2px 4px;
+            }
         }
 
         /* Tablet & Mobile Responsive Adaptations */
@@ -1000,15 +942,11 @@
 
         <div class="viz-area">
             <section id="portraitCard" class="canvas-card" aria-labelledby="portraitHeading">
-                <!-- Smartwatch Hardware Controls & Top OLED Status Bar -->
-                <button type="button" id="watchCrown" class="watch-only watch-crown"
-                    aria-label="Digital Crown: scroll or drag vertically to zoom, click for next preset"></button>
-                <button type="button" id="watchSideBtn" class="watch-only watch-side-btn"
-                    aria-label="Side button: exit Smartwatch Mode"></button>
-
-                <div class="watch-only watch-top-bar" aria-hidden="true">
-                    <span id="watchVitals" class="watch-vitals">♥ 72 BPM • SADDLE</span>
-                    <span id="watchClock" class="watch-clock">12:00</span>
+                <!-- Minimal Full-Bleed Watch Face Top HUD (12 o'clock) -->
+                <div class="watch-only watch-hud-top" role="group" aria-label="Watch preset and dial controls">
+                    <button type="button" id="btnWatchPreset" class="watch-pill" aria-label="Next ODE preset">↻ Saddle</button>
+                    <button type="button" id="btnWatchDialMode" class="watch-pill watch-pill-dial" aria-label="Cycle watch dial target">◎ Zoom</button>
+                    <button type="button" id="btnWatchExit" class="watch-pill watch-pill-exit" aria-label="Exit Watch Mode to full dashboard">⊞</button>
                 </div>
 
                 <div class="card-header">
@@ -1033,12 +971,12 @@
                         aria-label="Interactive phase portrait. Click or tap to launch a trajectory, drag or pinch to pan and zoom, or use arrow keys and press Enter to plot."></canvas>
                 </div>
 
-                <!-- Smartwatch Bottom Complication Dock -->
-                <div class="watch-only watch-dock" role="group" aria-label="Smartwatch quick complications">
-                    <button type="button" id="btnWatchPreset" class="watch-dock-btn" aria-label="Next ODE preset">↻ ODE</button>
-                    <button type="button" id="btnWatchNull" class="watch-dock-btn" aria-pressed="false" aria-label="Toggle nullclines">Null</button>
-                    <button type="button" id="btnWatchFlow" class="watch-dock-btn" aria-label="Play or pause flow">Flow</button>
-                    <button type="button" id="btnWatchClear" class="watch-dock-btn" aria-label="Clear curves">Clr</button>
+                <!-- Minimal Full-Bleed Watch Face Bottom HUD (6 o'clock) -->
+                <div class="watch-only watch-hud-bottom" role="group" aria-label="Watch overlay and flow controls">
+                    <button type="button" id="btnWatchNull" class="watch-pill" aria-pressed="false" aria-label="Toggle nullclines">Null</button>
+                    <button type="button" id="btnWatchEq" class="watch-pill" aria-pressed="false" aria-label="Toggle critical points">● Pt</button>
+                    <button type="button" id="btnWatchFlow" class="watch-pill" aria-label="Play or pause flow">Flow</button>
+                    <button type="button" id="btnWatchClear" class="watch-pill" aria-label="Clear curves">Clr</button>
                 </div>
 
                 <div class="card-legend" aria-hidden="true">
@@ -1047,11 +985,6 @@
                     <span><strong>●</strong> Stable &nbsp; <strong>○</strong> Unstable &nbsp; <strong>◇</strong> Saddle</span>
                 </div>
             </section>
-
-            <div class="watch-only watch-spec-caption">
-                <strong>BOILERMAKER WATCH ULTRA • 49MM TITANIUM • RK4 CO-PROCESSOR</strong>
-                <span>Tap screen to plot • Scroll/drag Crown to zoom • Tap Crown for next ODE • Side button or Esc to exit</span>
-            </div>
 
             <section id="tsCard" class="canvas-card" aria-labelledby="tsHeading">
                 <div class="card-header">
@@ -1123,8 +1056,10 @@
                 particles: [],          // Array of { x, y, prevX, prevY, age, maxAge }
                 // Smartwatch Mode state
                 watchMode: false,
-                crownOffset: 0,
-                crownDrag: null,
+                watchDismissedAuto: false, // Prevents auto-reentry if user manually tapped ⊞ Full UI on a tiny window
+                watchDialTarget: 'zoom',   // 'zoom' | 'a' | 'b' | 'c' | 'preset'
+                watchPresetAccum: 0,
+                watchIdleTimer: null,
                 watchToastTimer: null
             };
 
@@ -2198,24 +2133,20 @@
                 }
             }
 
-            function updateWatchVitals(params) {
-                if (!state.watchMode) return;
-                const clockEl = document.getElementById('watchClock');
-                const vitalsEl = document.getElementById('watchVitals');
-                if (clockEl) {
-                    const now = new Date();
-                    const hh = String(now.getHours()).padStart(2, '0');
-                    const mm = String(now.getMinutes()).padStart(2, '0');
-                    clockEl.textContent = `${hh}:${mm}`;
-                }
-                if (vitalsEl && state.compiledFn) {
-                    const J = computeJacobian(0, 0, params);
-                    const info = analyzeJacobian(J);
-                    const rad = Math.hypot(J.j11, J.j12, J.j21, J.j22);
-                    const bpm = Number.isFinite(rad) ? Math.min(220, Math.max(48, Math.round(58 + rad * 22))) : 60;
-                    const shortTag = info.type.split(' ').pop().toUpperCase();
-                    vitalsEl.textContent = `♥ ${bpm} BPM • ${shortTag}`;
-                }
+            function updateWatchPresetLabel() {
+                const btnP = document.getElementById('btnWatchPreset');
+                if (!btnP) return;
+                const shortNames = {
+                    saddle: 'Saddle',
+                    duffing: 'Duffing',
+                    vanderpol: 'VdPol',
+                    pendulum: 'Pend',
+                    lotka: 'Lotka',
+                    spiral: 'Spiral',
+                    custom: 'Custom'
+                };
+                const key = document.getElementById('presets').value;
+                btnP.textContent = `↻ ${shortNames[key] || 'ODE'}`;
             }
 
             function redrawScene(reintegrate = false, dtAnim = 0) {
@@ -2279,7 +2210,7 @@
 
                 if (!dtAnim) {
                     updateStatusSummary(sc, params, equilibria);
-                    updateWatchVitals(params);
+                    updateWatchPresetLabel();
                 }
             }
 
@@ -2434,6 +2365,8 @@
                 if (watchNullBtn) watchNullBtn.setAttribute('aria-pressed', String(state.showNullclines));
                 setToggle('btnEigen', 'showEigen', sp.get('eg') === '1');
                 setToggle('btnEquilibria', 'showEquilibria', sp.get('eq') === '1');
+                const watchEqBtn = document.getElementById('btnWatchEq');
+                if (watchEqBtn) watchEqBtn.setAttribute('aria-pressed', String(state.showEquilibria));
 
                 if (sp.has('ic') && compileSystem()) {
                     syncCanvasSizes();
@@ -2509,11 +2442,16 @@
                 scheduleURLSync();
             });
 
-            // Wheel / Trackpad pinch zoom centered on cursor
+            // Wheel / Trackpad pinch / Watch Digital Crown
             canvas.addEventListener('wheel', e => {
                 const sc = getScales();
                 if (!sc) return;
                 e.preventDefault();
+                if (state.watchMode) {
+                    // Route physical Digital Crown / wheel to active watch dial target
+                    applyWatchDialDelta(e.deltaY);
+                    return;
+                }
                 const rect = canvas.getBoundingClientRect();
                 const [mx, my] = fromCanvas(e.clientX - rect.left, e.clientY - rect.top, sc);
                 const factor = Math.exp(Math.max(-0.35, Math.min(0.35, e.deltaY * 0.0015)));
@@ -2718,7 +2656,10 @@
             bindToggle('btnEquilibria', 'showEquilibria');
 
             /* =====================================================================
-               10. Smartwatch Mode ("Boilermaker Watch Ultra") Controls & Crown
+               10. Full-Bleed Watch Face Mode, Minimal HUD & Hardware Dial/Buttons
+               - Auto-activates on watch-sized viewports (<= 275px)
+               - Supports Apple Watch Digital Crown (wheel), Galaxy Watch Rotary
+                 Bezel (rotarydetent CW/CCW), and hardware watch buttons (keydown)
                ===================================================================== */
             const presetOrder = ['saddle', 'duffing', 'vanderpol', 'pendulum', 'lotka', 'spiral'];
             const presetTitles = {
@@ -2729,32 +2670,67 @@
                 lotka: 'Lotka-Volterra',
                 spiral: 'Stable Spiral'
             };
+            const dialTargets = ['zoom', 'a', 'b', 'c', 'preset'];
+            const dialLabels = {
+                zoom: '◎ Zoom',
+                a: '◎ a',
+                b: '◎ b',
+                c: '◎ c',
+                preset: '◎ ODE'
+            };
+
+            function wakeWatchHUD() {
+                if (!state.watchMode || !document.body || !document.body.classList) return;
+                document.body.classList.remove('watch-hud-idle');
+                if (state.watchIdleTimer) clearTimeout(state.watchIdleTimer);
+                state.watchIdleTimer = setTimeout(() => {
+                    if (state.watchMode && document.body && document.body.classList) {
+                        document.body.classList.add('watch-hud-idle');
+                    }
+                }, 3500);
+            }
 
             function showWatchToast(text) {
                 const toast = document.getElementById('watchToast');
                 if (!toast) return;
                 toast.textContent = text;
                 toast.classList.add('is-visible');
+                wakeWatchHUD();
                 if (state.watchToastTimer) clearTimeout(state.watchToastTimer);
                 state.watchToastTimer = setTimeout(() => {
                     toast.classList.remove('is-visible');
-                }, 1300);
+                }, 1250);
+            }
+
+            function syncWatchButtons() {
+                const watchNullBtn = document.getElementById('btnWatchNull');
+                if (watchNullBtn) watchNullBtn.setAttribute('aria-pressed', String(state.showNullclines));
+                const watchEqBtn = document.getElementById('btnWatchEq');
+                if (watchEqBtn) watchEqBtn.setAttribute('aria-pressed', String(state.showEquilibria));
+                const watchFlowBtn = document.getElementById('btnWatchFlow');
+                if (watchFlowBtn) watchFlowBtn.classList.toggle('is-active', state.flowPlaying);
+                const dialBtn = document.getElementById('btnWatchDialMode');
+                if (dialBtn) dialBtn.textContent = dialLabels[state.watchDialTarget] || '◎ Zoom';
+                updateWatchPresetLabel();
             }
 
             function setWatchMode(on, shouldRedraw = true) {
                 state.watchMode = on;
                 if (document.body && document.body.classList) {
                     document.body.classList.toggle('watch-mode', on);
+                    if (!on) document.body.classList.remove('watch-hud-idle');
                 }
                 const btnW = document.getElementById('btnWatchMode');
                 if (btnW) btnW.setAttribute('aria-pressed', String(on));
-                const watchNullBtn = document.getElementById('btnWatchNull');
-                if (watchNullBtn) watchNullBtn.setAttribute('aria-pressed', String(state.showNullclines));
+                syncWatchButtons();
                 ttP.style.display = 'none';
                 ttTS.style.display = 'none';
                 if (on) {
+                    wakeWatchHUD();
                     const curPreset = document.getElementById('presets').value;
-                    showWatchToast(presetTitles[curPreset] || 'Wrist Lab');
+                    showWatchToast(presetTitles[curPreset] || 'Watch Face');
+                } else if (state.watchIdleTimer) {
+                    clearTimeout(state.watchIdleTimer);
                 }
                 if (shouldRedraw) {
                     redrawScene(false);
@@ -2762,44 +2738,104 @@
                 }
             }
 
-            function cycleWatchPreset() {
+            function isWatchSizedViewport() {
+                const w = window.innerWidth || 1024;
+                const h = window.innerHeight || 768;
+                return (w <= 280 || h <= 280 || (w <= 310 && h <= 340));
+            }
+
+            function checkAutoWatchViewport() {
+                if (isWatchSizedViewport() && !state.watchMode && !state.watchDismissedAuto) {
+                    setWatchMode(true, true);
+                }
+            }
+
+            function stepWatchPreset(dir = 1) {
                 const sel = document.getElementById('presets');
-                const idx = presetOrder.indexOf(sel.value);
-                const nextKey = presetOrder[(idx + 1) % presetOrder.length];
+                const idx = Math.max(0, presetOrder.indexOf(sel.value));
+                const nextKey = presetOrder[(idx + dir + presetOrder.length) % presetOrder.length];
                 sel.value = nextKey;
                 loadPreset();
                 showWatchToast(presetTitles[nextKey]);
             }
 
-            function spinCrownBy(deltaPx) {
-                const crownEl = document.getElementById('watchCrown');
-                state.crownOffset = (state.crownOffset + deltaPx * 0.4) % 6;
-                if (crownEl && crownEl.style && crownEl.style.setProperty) {
-                    crownEl.style.setProperty('--crown-offset', `${state.crownOffset.toFixed(2)}px`);
-                }
-                const b = getBounds();
-                if (!b.valid) return;
-                const factor = Math.exp(Math.max(-0.25, Math.min(0.25, deltaPx * 0.008)));
-                zoomAroundPoint(factor, 0.5 * (b.xmin + b.xmax), 0.5 * (b.ymin + b.ymax), false);
-                const span = Number(document.getElementById('xmax').value) - Number(document.getElementById('xmin').value);
-                showWatchToast(`Span: ±${(span / 2).toFixed(1)}`);
-                if (state.wheelTimer) clearTimeout(state.wheelTimer);
-                state.wheelTimer = setTimeout(() => redrawScene(true), 160);
+            function cycleWatchDialTarget() {
+                const idx = dialTargets.indexOf(state.watchDialTarget);
+                state.watchDialTarget = dialTargets[(idx + 1) % dialTargets.length];
+                syncWatchButtons();
+                const names = {
+                    zoom: 'Dial: Zoom',
+                    a: 'Dial: Param a',
+                    b: 'Dial: Param b',
+                    c: 'Dial: Param c',
+                    preset: 'Dial: Preset'
+                };
+                showWatchToast(names[state.watchDialTarget]);
             }
 
-            document.getElementById('btnWatchMode').addEventListener('click', () => setWatchMode(!state.watchMode));
-            document.getElementById('watchSideBtn').addEventListener('click', () => setWatchMode(false));
-            document.getElementById('btnWatchPreset').addEventListener('click', cycleWatchPreset);
+            // Unified handler for Digital Crown (wheel), Rotary Bezel (rotarydetent), and hardware +/- buttons
+            function applyWatchDialDelta(rawDelta) {
+                wakeWatchHUD();
+                const target = state.watchDialTarget;
+                if (target === 'zoom') {
+                    const b = getBounds();
+                    if (!b.valid) return;
+                    const factor = Math.exp(Math.max(-0.28, Math.min(0.28, rawDelta * 0.0022)));
+                    zoomAroundPoint(factor, 0.5 * (b.xmin + b.xmax), 0.5 * (b.ymin + b.ymax), false);
+                    const span = Number(document.getElementById('xmax').value) - Number(document.getElementById('xmin').value);
+                    showWatchToast(`Zoom ±${(span / 2).toFixed(2)}`);
+                    if (state.wheelTimer) clearTimeout(state.wheelTimer);
+                    state.wheelTimer = setTimeout(() => redrawScene(true), 150);
+                } else if (target === 'a' || target === 'b' || target === 'c') {
+                    const mapId = { a: ['pA', 'pASlider'], b: ['pB', 'pBSlider'], c: ['pC', 'pCSlider'] }[target];
+                    const numEl = document.getElementById(mapId[0]);
+                    const sliderEl = document.getElementById(mapId[1]);
+                    const cur = parseFloat(numEl.value) || 0;
+                    // Positive wheel delta / CW detent increments or decrements smoothly
+                    const step = (rawDelta < 0 ? 1 : -1) * 0.05;
+                    const next = Number((cur + step).toFixed(3));
+                    numEl.value = String(next);
+                    syncSliderBoundsToValue(sliderEl, next);
+                    redrawScene(true);
+                    scheduleURLSync();
+                    showWatchToast(`${target} = ${next.toFixed(2)}`);
+                } else if (target === 'preset') {
+                    state.watchPresetAccum += rawDelta;
+                    if (Math.abs(state.watchPresetAccum) >= 35) {
+                        const dir = state.watchPresetAccum > 0 ? 1 : -1;
+                        state.watchPresetAccum = 0;
+                        stepWatchPreset(dir);
+                    }
+                }
+            }
+
+            document.getElementById('btnWatchMode').addEventListener('click', () => {
+                state.watchDismissedAuto = state.watchMode;
+                setWatchMode(!state.watchMode);
+            });
+
+            document.getElementById('btnWatchExit').addEventListener('click', () => {
+                state.watchDismissedAuto = true;
+                setWatchMode(false);
+            });
+
+            document.getElementById('btnWatchPreset').addEventListener('click', () => stepWatchPreset(1));
+            document.getElementById('btnWatchDialMode').addEventListener('click', cycleWatchDialTarget);
 
             document.getElementById('btnWatchNull').addEventListener('click', () => {
                 document.getElementById('btnNullclines').click();
-                document.getElementById('btnWatchNull').setAttribute('aria-pressed', String(state.showNullclines));
+                syncWatchButtons();
                 showWatchToast(state.showNullclines ? 'Nullclines On' : 'Nullclines Off');
             });
 
-            document.getElementById('btnNullclines').addEventListener('click', () => {
-                document.getElementById('btnWatchNull').setAttribute('aria-pressed', String(state.showNullclines));
+            document.getElementById('btnWatchEq').addEventListener('click', () => {
+                document.getElementById('btnEquilibria').click();
+                syncWatchButtons();
+                showWatchToast(state.showEquilibria ? 'Crit Pts On' : 'Crit Pts Off');
             });
+
+            document.getElementById('btnNullclines').addEventListener('click', syncWatchButtons);
+            document.getElementById('btnEquilibria').addEventListener('click', syncWatchButtons);
 
             document.getElementById('btnWatchFlow').addEventListener('click', () => {
                 setFlowPlaying(!state.flowPlaying);
@@ -2811,41 +2847,57 @@
                 showWatchToast('Cleared');
             });
 
-            const watchCrown = document.getElementById('watchCrown');
-            watchCrown.addEventListener('wheel', e => {
-                e.preventDefault();
-                spinCrownBy(e.deltaY * 0.35);
-            }, { passive: false });
+            canvas.addEventListener('pointerdown', wakeWatchHUD);
 
-            watchCrown.addEventListener('pointerdown', e => {
-                state.crownDrag = { id: e.pointerId, lastY: e.clientY, moved: 0 };
-                if (watchCrown.setPointerCapture) {
-                    try { watchCrown.setPointerCapture(e.pointerId); } catch (_) {}
-                }
-            });
+            // Samsung Tizen / WearOS Rotary Bezel & global Crown wheel fallback
+            if (window.addEventListener) {
+                window.addEventListener('rotarydetent', e => {
+                    if (!state.watchMode) return;
+                    const dir = e && e.detail && e.detail.direction === 'CCW' ? 40 : -40;
+                    applyWatchDialDelta(dir);
+                });
 
-            watchCrown.addEventListener('pointermove', e => {
-                if (!state.crownDrag || state.crownDrag.id !== e.pointerId) return;
-                const dy = e.clientY - state.crownDrag.lastY;
-                state.crownDrag.lastY = e.clientY;
-                state.crownDrag.moved += Math.abs(dy);
-                if (Math.abs(dy) > 0.5) spinCrownBy(dy * 1.8);
-            });
+                window.addEventListener('wheel', e => {
+                    if (!state.watchMode || e.target === canvas) return;
+                    e.preventDefault();
+                    applyWatchDialDelta(e.deltaY);
+                }, { passive: false });
 
-            watchCrown.addEventListener('pointerup', e => {
-                if (!state.crownDrag || state.crownDrag.id !== e.pointerId) return;
-                const moved = state.crownDrag.moved;
-                state.crownDrag = null;
-                if (moved <= 5) {
-                    cycleWatchPreset();
-                } else {
-                    redrawScene(true);
-                }
-            });
+                window.addEventListener('resize', checkAutoWatchViewport);
+            }
 
+            // Hardware smartwatch buttons & keyboard shortcuts in Watch Mode
             document.addEventListener('keydown', e => {
-                if (e.key === 'Escape' && state.watchMode) {
+                if (!state.watchMode) return;
+                const tag = e.target && e.target.tagName;
+                if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+                if (e.key === 'Escape') {
+                    state.watchDismissedAuto = true;
                     setWatchMode(false);
+                } else if (e.key === 'PageUp' || e.key === 'AudioVolumeUp') {
+                    e.preventDefault();
+                    applyWatchDialDelta(-40);
+                } else if (e.key === 'PageDown' || e.key === 'AudioVolumeDown') {
+                    e.preventDefault();
+                    applyWatchDialDelta(40);
+                } else if (e.key === 'MediaPlayPause' || e.key === 'f' || e.key === 'F') {
+                    e.preventDefault();
+                    setFlowPlaying(!state.flowPlaying);
+                    showWatchToast(state.flowPlaying ? 'Flow Active' : 'Flow Paused');
+                } else if (e.key === 'm' || e.key === 'M') {
+                    e.preventDefault();
+                    cycleWatchDialTarget();
+                } else if (e.key === 'n' || e.key === 'N') {
+                    e.preventDefault();
+                    document.getElementById('btnWatchNull').click();
+                } else if (e.key === 'Backspace' || e.key === 'XF86Back' || e.key === 'BrowserBack') {
+                    e.preventDefault();
+                    if (state.trajectories.length > 0) {
+                        document.getElementById('btnWatchClear').click();
+                    } else {
+                        stepWatchPreset(1);
+                    }
                 }
             });
 
@@ -3103,6 +3155,7 @@
             ro.observe(tsCanvas);
 
             loadFromURLIfPresent();
+            checkAutoWatchViewport();
             redrawScene(false);
         })();
     </script>
