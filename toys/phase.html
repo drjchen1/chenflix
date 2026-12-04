@@ -562,6 +562,262 @@
             outline-offset: 2px;
         }
 
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-watch-toggle {
+            background: #1f2937;
+            color: var(--purdue-gold);
+            border: 1.5px solid var(--purdue-gold);
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 0.76rem;
+            min-block-size: 32px;
+            white-space: nowrap;
+        }
+
+        .btn-watch-toggle[aria-pressed="true"] {
+            background: var(--purdue-gold);
+            color: var(--purdue-black);
+        }
+
+        .watch-only {
+            display: none;
+        }
+
+        /* =====================================================================
+           Smartwatch Mode ("Boilermaker Watch Ultra" 49mm Titanium Edition)
+           ===================================================================== */
+        body.watch-mode {
+            background: radial-gradient(circle at 50% 45%, #272b36 0%, #0d1017 100%);
+            block-size: auto;
+            min-block-size: 100dvh;
+            overflow-y: auto;
+        }
+
+        body.watch-mode .controls-sidebar,
+        body.watch-mode #tsCard,
+        body.watch-mode #portraitCard > .card-header,
+        body.watch-mode #portraitCard > .card-legend {
+            display: none !important;
+        }
+
+        body.watch-mode .viz-area {
+            justify-content: center;
+            align-items: center;
+            padding: 4.5rem 1.5rem 5.5rem;
+            background: transparent;
+            overflow: visible;
+        }
+
+        body.watch-mode #portraitCard {
+            width: 248px;
+            padding: 14px 14px 12px;
+            border-radius: 52px;
+            background: linear-gradient(145deg, #1b1e26 0%, #07090e 100%);
+            border: 4px solid #8c7851;
+            box-shadow:
+                0 0 0 2px #ceb888,
+                0 0 0 6px #1f242d,
+                0 24px 50px rgba(0, 0, 0, 0.75),
+                inset 0 0 12px rgba(255, 255, 255, 0.08);
+            position: relative;
+            margin-block: 42px;
+        }
+
+        /* Top and Bottom Woven Watch Straps with Purdue Gold Stitching */
+        body.watch-mode #portraitCard::before,
+        body.watch-mode #portraitCard::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            translate: -50% 0;
+            width: 136px;
+            height: 56px;
+            background:
+                repeating-linear-gradient(
+                    0deg,
+                    #181b22 0px,
+                    #181b22 5px,
+                    #222733 5px,
+                    #222733 10px
+                );
+            border-inline: 3px dashed rgba(206, 184, 136, 0.55);
+            box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.7);
+            z-index: 0;
+        }
+
+        body.watch-mode #portraitCard::before {
+            bottom: calc(100% + 5px);
+            border-radius: 18px 18px 4px 4px;
+        }
+
+        body.watch-mode #portraitCard::after {
+            top: calc(100% + 5px);
+            border-radius: 4px 4px 18px 18px;
+        }
+
+        body.watch-mode .watch-only {
+            display: flex;
+        }
+
+        .watch-top-bar {
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px 8px 6px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: #e2e8f0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .watch-vitals {
+            color: #fb7185;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 0.65rem;
+            max-width: 145px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .watch-clock {
+            color: var(--purdue-gold);
+        }
+
+        body.watch-mode #portrait {
+            aspect-ratio: 1 / 1;
+            border-radius: 26px;
+            border: 1px solid #1e293b;
+            background: #060913;
+        }
+
+        .watch-toast {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            translate: -50% 0;
+            background: rgba(206, 184, 136, 0.95);
+            color: #000000;
+            font-size: 0.66rem;
+            font-weight: 800;
+            padding: 2px 9px;
+            border-radius: 999px;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 30;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .watch-toast.is-visible {
+            opacity: 1;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .watch-toast {
+                transition: opacity 0.2s ease;
+            }
+        }
+
+        .watch-dock {
+            display: grid !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 4px;
+            margin-top: 7px;
+            padding-inline: 2px;
+        }
+
+        body.watch-mode .watch-dock-btn {
+            min-block-size: 28px;
+            padding: 3px 2px;
+            font-size: 0.63rem;
+            border-radius: 999px;
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            letter-spacing: -0.01em;
+        }
+
+        body.watch-mode .watch-dock-btn[aria-pressed="true"],
+        body.watch-mode .watch-dock-btn.is-active {
+            background: var(--purdue-gold);
+            color: #000000;
+            border-color: var(--purdue-gold);
+        }
+
+        /* Knurled Digital Crown & Side Action Button */
+        .watch-crown {
+            position: absolute;
+            right: -19px;
+            top: 56px;
+            width: 14px;
+            height: 44px;
+            padding: 0;
+            min-block-size: 44px;
+            border-radius: 4px 7px 7px 4px;
+            border: 1.5px solid #8c7851;
+            background:
+                repeating-linear-gradient(
+                    0deg,
+                    #ceb888 calc(0px + var(--crown-offset, 0px)),
+                    #ceb888 calc(3px + var(--crown-offset, 0px)),
+                    #5b4d32 calc(3px + var(--crown-offset, 0px)),
+                    #5b4d32 calc(6px + var(--crown-offset, 0px))
+                );
+            box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6);
+            cursor: ns-resize;
+            touch-action: none;
+            z-index: 20;
+        }
+
+        .watch-crown::after,
+        .watch-side-btn::after {
+            content: "";
+            position: absolute;
+            inset: -8px;
+        }
+
+        .watch-side-btn {
+            position: absolute;
+            right: -15px;
+            top: 118px;
+            width: 10px;
+            height: 28px;
+            padding: 0;
+            min-block-size: 28px;
+            border-radius: 2px 5px 5px 2px;
+            border: 1px solid #64748b;
+            background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.55);
+            cursor: pointer;
+            z-index: 20;
+        }
+
+        .watch-spec-caption {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 3px;
+            margin-top: 18px;
+            color: #cbd5e1;
+            font-size: 0.74rem;
+            max-width: 340px;
+        }
+
+        .watch-spec-caption strong {
+            color: var(--purdue-gold);
+            letter-spacing: 0.08em;
+            font-size: 0.7rem;
+        }
+
         /* Tablet & Mobile Responsive Adaptations */
         @media (max-width: 959px), (max-height: 619px) {
             .dashboard {
@@ -609,10 +865,15 @@
             <h1>Phase Portrait Lab</h1>
             <p>Interactive Differential Equations</p>
         </div>
-        <div class="header-legend" aria-label="Overlay key">
-            <span class="legend-swatch"><span style="color:#ef4444; font-weight:700;" aria-hidden="true">━━</span> x-nullcline (x'=0)</span>
-            <span class="legend-swatch"><span style="color:#22c55e; font-weight:700;" aria-hidden="true">╌╌</span> y-nullcline (y'=0)</span>
-            <span class="legend-swatch"><span style="color:#f59e0b; font-weight:700;" aria-hidden="true">┈┈</span> Eigenvectors</span>
+        <div class="header-right">
+            <div class="header-legend" aria-label="Overlay key">
+                <span class="legend-swatch"><span style="color:#ef4444; font-weight:700;" aria-hidden="true">━━</span> x-nullcline (x'=0)</span>
+                <span class="legend-swatch"><span style="color:#22c55e; font-weight:700;" aria-hidden="true">╌╌</span> y-nullcline (y'=0)</span>
+                <span class="legend-swatch"><span style="color:#f59e0b; font-weight:700;" aria-hidden="true">┈┈</span> Eigenvectors</span>
+            </div>
+            <button type="button" id="btnWatchMode" class="btn-watch-toggle" aria-pressed="false">
+                <span aria-hidden="true">⌚ </span>Watch Mode
+            </button>
         </div>
     </header>
 
@@ -738,7 +999,18 @@
         </aside>
 
         <div class="viz-area">
-            <section class="canvas-card" aria-labelledby="portraitHeading">
+            <section id="portraitCard" class="canvas-card" aria-labelledby="portraitHeading">
+                <!-- Smartwatch Hardware Controls & Top OLED Status Bar -->
+                <button type="button" id="watchCrown" class="watch-only watch-crown"
+                    aria-label="Digital Crown: scroll or drag vertically to zoom, click for next preset"></button>
+                <button type="button" id="watchSideBtn" class="watch-only watch-side-btn"
+                    aria-label="Side button: exit Smartwatch Mode"></button>
+
+                <div class="watch-only watch-top-bar" aria-hidden="true">
+                    <span id="watchVitals" class="watch-vitals">♥ 72 BPM • SADDLE</span>
+                    <span id="watchClock" class="watch-clock">12:00</span>
+                </div>
+
                 <div class="card-header">
                     <div class="card-title-group">
                         <h2 id="portraitHeading">Phase Portrait</h2>
@@ -755,10 +1027,20 @@
                     </div>
                 </div>
                 <div class="canvas-wrap">
+                    <div id="watchToast" class="watch-toast" aria-hidden="true">Linear Saddle</div>
                     <div id="tooltipPortrait" class="tooltip" role="tooltip"></div>
                     <canvas id="portrait" width="600" height="400" tabindex="0" role="application"
                         aria-label="Interactive phase portrait. Click or tap to launch a trajectory, drag or pinch to pan and zoom, or use arrow keys and press Enter to plot."></canvas>
                 </div>
+
+                <!-- Smartwatch Bottom Complication Dock -->
+                <div class="watch-only watch-dock" role="group" aria-label="Smartwatch quick complications">
+                    <button type="button" id="btnWatchPreset" class="watch-dock-btn" aria-label="Next ODE preset">↻ ODE</button>
+                    <button type="button" id="btnWatchNull" class="watch-dock-btn" aria-pressed="false" aria-label="Toggle nullclines">Null</button>
+                    <button type="button" id="btnWatchFlow" class="watch-dock-btn" aria-label="Play or pause flow">Flow</button>
+                    <button type="button" id="btnWatchClear" class="watch-dock-btn" aria-label="Clear curves">Clr</button>
+                </div>
+
                 <div class="card-legend" aria-hidden="true">
                     <span><strong style="color:#2563eb;">━━</strong> Forward (t ≥ 0)</span>
                     <span><strong style="color:#93c5fd;">━━</strong> Backward (t &lt; 0)</span>
@@ -766,7 +1048,12 @@
                 </div>
             </section>
 
-            <section class="canvas-card" aria-labelledby="tsHeading">
+            <div class="watch-only watch-spec-caption">
+                <strong>BOILERMAKER WATCH ULTRA • 49MM TITANIUM • RK4 CO-PROCESSOR</strong>
+                <span>Tap screen to plot • Scroll/drag Crown to zoom • Tap Crown for next ODE • Side button or Esc to exit</span>
+            </div>
+
+            <section id="tsCard" class="canvas-card" aria-labelledby="tsHeading">
                 <div class="card-header">
                     <div class="card-title-group">
                         <h2 id="tsHeading">Time-Series Plot (Latest Trajectory)</h2>
@@ -833,7 +1120,12 @@
                 rafId: null,
                 lastFrameTs: 0,
                 animClock: 0,
-                particles: []           // Array of { x, y, prevX, prevY, age, maxAge }
+                particles: [],          // Array of { x, y, prevX, prevY, age, maxAge }
+                // Smartwatch Mode state
+                watchMode: false,
+                crownOffset: 0,
+                crownDrag: null,
+                watchToastTimer: null
             };
 
             const presetList = {
@@ -1097,7 +1389,7 @@
             function getScales() {
                 const b = getBounds();
                 if (!b.valid) return null;
-                const pad = 28;
+                const pad = (state.watchMode || pWidth < 260) ? 10 : 28;
                 const innerW = Math.max(40, pWidth - pad * 1.6);
                 const innerH = Math.max(40, pHeight - pad * 1.5);
                 const xRange = b.xmax - b.xmin;
@@ -1412,14 +1704,18 @@
                     const [cx0, cy0] = toCanvas(p.prevX, p.prevY, sc);
                     const [cx1, cy1] = toCanvas(p.x, p.y, sc);
 
-                    ctx.strokeStyle = `rgba(15, 23, 42, ${alpha.toFixed(3)})`;
+                    ctx.strokeStyle = state.watchMode
+                        ? `rgba(251, 191, 36, ${(alpha * 0.95).toFixed(3)})`
+                        : `rgba(15, 23, 42, ${alpha.toFixed(3)})`;
                     ctx.lineWidth = 2;
                     ctx.beginPath();
                     ctx.moveTo(cx0, cy0);
                     ctx.lineTo(cx1, cy1);
                     ctx.stroke();
 
-                    ctx.fillStyle = `rgba(37, 99, 235, ${(alpha * 1.1).toFixed(3)})`;
+                    ctx.fillStyle = state.watchMode
+                        ? `rgba(56, 189, 248, ${(alpha * 1.2).toFixed(3)})`
+                        : `rgba(37, 99, 235, ${(alpha * 1.1).toFixed(3)})`;
                     ctx.beginPath();
                     ctx.arc(cx1, cy1, 2.1, 0, Math.PI * 2);
                     ctx.fill();
@@ -1448,12 +1744,13 @@
             function drawGridAndAxes(sc) {
                 const xStep = niceTickStep(sc.b.xmax - sc.b.xmin);
                 const yStep = niceTickStep(sc.b.ymax - sc.b.ymin);
+                const oled = state.watchMode;
 
                 ctx.save();
                 ctx.lineWidth = 1;
                 ctx.font = '11px system-ui, -apple-system, sans-serif';
 
-                ctx.strokeStyle = '#f1f5f9';
+                ctx.strokeStyle = oled ? '#131d31' : '#f1f5f9';
                 ctx.beginPath();
                 for (let x = Math.ceil(sc.visXMin / xStep) * xStep; x <= sc.visXMax; x += xStep) {
                     const [cx] = toCanvas(x, 0, sc);
@@ -1466,7 +1763,7 @@
                 ctx.stroke();
 
                 const [zx, zy] = toCanvas(0, 0, sc);
-                ctx.strokeStyle = '#94a3b8';
+                ctx.strokeStyle = oled ? '#475569' : '#94a3b8';
                 ctx.lineWidth = 1.4;
                 ctx.beginPath();
                 if (zy >= 0 && zy <= pHeight) { ctx.moveTo(0, zy); ctx.lineTo(pWidth, zy); }
@@ -1475,38 +1772,44 @@
 
                 const [bx0, by0] = toCanvas(sc.b.xmin, sc.b.ymax, sc);
                 const [bx1, by1] = toCanvas(sc.b.xmax, sc.b.ymin, sc);
-                ctx.strokeStyle = '#cbd5e1';
+                ctx.strokeStyle = oled ? '#1e293b' : '#cbd5e1';
                 ctx.lineWidth = 1;
                 ctx.strokeRect(bx0, by0, bx1 - bx0, by1 - by0);
 
-                ctx.fillStyle = '#334155';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'top';
-                const labelY = Math.min(pHeight - 15, Math.max(4, by1 + 4));
-                for (let x = Math.ceil(sc.b.xmin / xStep) * xStep; x <= sc.b.xmax + 1e-9; x += xStep) {
-                    const [cx] = toCanvas(x, 0, sc);
-                    if (cx >= 18 && cx <= pWidth - 18) ctx.fillText(formatTick(x), cx, labelY);
-                }
+                // Omit crowded outer tick labels on tiny watch displays
+                if (!oled && pWidth >= 240) {
+                    ctx.fillStyle = '#334155';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'top';
+                    const labelY = Math.min(pHeight - 15, Math.max(4, by1 + 4));
+                    for (let x = Math.ceil(sc.b.xmin / xStep) * xStep; x <= sc.b.xmax + 1e-9; x += xStep) {
+                        const [cx] = toCanvas(x, 0, sc);
+                        if (cx >= 18 && cx <= pWidth - 18) ctx.fillText(formatTick(x), cx, labelY);
+                    }
 
-                ctx.textAlign = 'right';
-                ctx.textBaseline = 'middle';
-                const labelX = Math.max(26, Math.min(pWidth - 6, bx0 - 5));
-                for (let y = Math.ceil(sc.b.ymin / yStep) * yStep; y <= sc.b.ymax + 1e-9; y += yStep) {
-                    const [, cy] = toCanvas(0, y, sc);
-                    if (cy >= 10 && cy <= pHeight - 16) ctx.fillText(formatTick(y), labelX, cy);
+                    ctx.textAlign = 'right';
+                    ctx.textBaseline = 'middle';
+                    const labelX = Math.max(26, Math.min(pWidth - 6, bx0 - 5));
+                    for (let y = Math.ceil(sc.b.ymin / yStep) * yStep; y <= sc.b.ymax + 1e-9; y += yStep) {
+                        const [, cy] = toCanvas(0, y, sc);
+                        if (cy >= 10 && cy <= pHeight - 16) ctx.fillText(formatTick(y), labelX, cy);
+                    }
                 }
                 ctx.restore();
             }
 
             function drawDirectionField(sc, params) {
-                const spacing = pWidth < 420 ? 24 : 26;
-                const cols = Math.max(10, Math.floor(pWidth / spacing));
-                const rows = Math.max(8, Math.floor(pHeight / spacing));
+                const spacing = pWidth < 260 ? 22 : (pWidth < 420 ? 24 : 26);
+                const cols = Math.max(6, Math.floor(pWidth / spacing));
+                const rows = Math.max(6, Math.floor(pHeight / spacing));
                 const segLen = Math.min(spacing * 0.42, 10.5);
+                const arrowColor = state.watchMode
+                    ? (state.flowPlaying ? '#334155' : '#64748b')
+                    : (state.flowPlaying ? '#cbd5e1' : '#94a3b8');
 
                 ctx.save();
-                ctx.strokeStyle = state.flowPlaying ? '#cbd5e1' : '#94a3b8';
-                ctx.fillStyle = state.flowPlaying ? '#cbd5e1' : '#94a3b8';
+                ctx.strokeStyle = arrowColor;
+                ctx.fillStyle = arrowColor;
                 ctx.lineWidth = 1.15;
 
                 for (let i = 0; i <= cols; i++) {
@@ -1650,6 +1953,7 @@
             }
 
             function drawEquilibriaOverlay(sc, equilibria) {
+                const oled = state.watchMode;
                 ctx.save();
                 ctx.lineWidth = 2.2;
                 equilibria.forEach(eq => {
@@ -1662,20 +1966,20 @@
                         ctx.lineTo(cx, cy + r);
                         ctx.lineTo(cx - r, cy);
                         ctx.closePath();
-                        ctx.fillStyle = '#fef3c7';
-                        ctx.strokeStyle = '#111827';
+                        ctx.fillStyle = oled ? '#fbbf24' : '#fef3c7';
+                        ctx.strokeStyle = oled ? '#060913' : '#111827';
                         ctx.fill();
                         ctx.stroke();
                     } else if (eq.info.kind === 'stable') {
                         ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
-                        ctx.fillStyle = '#111827';
+                        ctx.fillStyle = oled ? '#38bdf8' : '#111827';
                         ctx.strokeStyle = '#ffffff';
                         ctx.fill();
                         ctx.stroke();
                     } else {
                         ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
-                        ctx.fillStyle = '#ffffff';
-                        ctx.strokeStyle = '#111827';
+                        ctx.fillStyle = oled ? '#060913' : '#ffffff';
+                        ctx.strokeStyle = oled ? '#f8fafc' : '#111827';
                         ctx.fill();
                         ctx.stroke();
                     }
@@ -1713,12 +2017,15 @@
             }
 
             function drawStoredTrajectories(sc) {
+                const oled = state.watchMode;
                 state.trajectories.forEach((traj, idx) => {
                     const isLatest = idx === state.trajectories.length - 1;
 
                     if (traj.rev.length > 1) {
                         ctx.save();
-                        ctx.strokeStyle = isLatest ? 'rgba(37, 99, 235, 0.32)' : 'rgba(100, 116, 139, 0.25)';
+                        ctx.strokeStyle = oled
+                            ? (isLatest ? 'rgba(56, 189, 248, 0.36)' : 'rgba(148, 163, 184, 0.25)')
+                            : (isLatest ? 'rgba(37, 99, 235, 0.32)' : 'rgba(100, 116, 139, 0.25)');
                         ctx.lineWidth = isLatest ? 2 : 1.6;
                         ctx.beginPath();
                         traj.rev.forEach((pt, i) => {
@@ -1731,7 +2038,9 @@
 
                     if (traj.fwd.length > 1) {
                         ctx.save();
-                        const stroke = isLatest ? '#2563eb' : '#475569';
+                        const stroke = oled
+                            ? (isLatest ? '#38bdf8' : '#94a3b8')
+                            : (isLatest ? '#2563eb' : '#475569');
                         ctx.strokeStyle = stroke;
                         ctx.fillStyle = stroke;
                         ctx.lineWidth = isLatest ? 2.5 : 1.9;
@@ -1889,13 +2198,33 @@
                 }
             }
 
+            function updateWatchVitals(params) {
+                if (!state.watchMode) return;
+                const clockEl = document.getElementById('watchClock');
+                const vitalsEl = document.getElementById('watchVitals');
+                if (clockEl) {
+                    const now = new Date();
+                    const hh = String(now.getHours()).padStart(2, '0');
+                    const mm = String(now.getMinutes()).padStart(2, '0');
+                    clockEl.textContent = `${hh}:${mm}`;
+                }
+                if (vitalsEl && state.compiledFn) {
+                    const J = computeJacobian(0, 0, params);
+                    const info = analyzeJacobian(J);
+                    const rad = Math.hypot(J.j11, J.j12, J.j21, J.j22);
+                    const bpm = Number.isFinite(rad) ? Math.min(220, Math.max(48, Math.round(58 + rad * 22))) : 60;
+                    const shortTag = info.type.split(' ').pop().toUpperCase();
+                    vitalsEl.textContent = `♥ ${bpm} BPM • ${shortTag}`;
+                }
+            }
+
             function redrawScene(reintegrate = false, dtAnim = 0) {
                 syncCanvasSizes();
-                ctx.fillStyle = '#ffffff';
+                ctx.fillStyle = state.watchMode ? '#060913' : '#ffffff';
                 ctx.fillRect(0, 0, pWidth, pHeight);
 
                 if (!compileSystem()) {
-                    drawTimeSeries();
+                    if (!state.watchMode) drawTimeSeries();
                     return;
                 }
 
@@ -1903,7 +2232,7 @@
                 if (!sc) {
                     const b = getBounds();
                     setStatus(b.error, true);
-                    drawTimeSeries();
+                    if (!state.watchMode) drawTimeSeries();
                     return;
                 }
 
@@ -1926,8 +2255,10 @@
                 }
 
                 if (state.showNullclines) {
-                    drawZeroContour(sc, params, 0, 'rgba(220, 38, 38, 0.85)', []);
-                    drawZeroContour(sc, params, 1, 'rgba(22, 163, 74, 0.85)', [6, 4]);
+                    const xNullColor = state.watchMode ? 'rgba(251, 113, 133, 0.92)' : 'rgba(220, 38, 38, 0.85)';
+                    const yNullColor = state.watchMode ? 'rgba(74, 222, 128, 0.92)' : 'rgba(22, 163, 74, 0.85)';
+                    drawZeroContour(sc, params, 0, xNullColor, []);
+                    drawZeroContour(sc, params, 1, yNullColor, [6, 4]);
                 }
 
                 let equilibria = [];
@@ -1944,10 +2275,11 @@
                 }
 
                 drawStoredTrajectories(sc);
-                drawTimeSeries();
+                if (!state.watchMode) drawTimeSeries();
 
                 if (!dtAnim) {
                     updateStatusSummary(sc, params, equilibria);
+                    updateWatchVitals(params);
                 }
             }
 
@@ -1992,6 +2324,8 @@
 
             function setFlowPlaying(play) {
                 state.flowPlaying = play;
+                const watchFlowBtn = document.getElementById('btnWatchFlow');
+                if (watchFlowBtn) watchFlowBtn.classList.toggle('is-active', play);
                 if (play) {
                     btnPlayFlow.innerHTML = '<span aria-hidden="true">⏸ </span>Pause Flow';
                     state.lastFrameTs = 0;
@@ -2027,6 +2361,7 @@
                 if (state.showNullclines) params.set('nc', '1');
                 if (state.showEigen) params.set('eg', '1');
                 if (state.showEquilibria) params.set('eq', '1');
+                if (state.watchMode) params.set('watch', '1');
                 if (state.trajectories.length > 0) {
                     const icStr = state.trajectories.slice(-5)
                         .map(t => `${Number(t.x0.toFixed(4))},${Number(t.y0.toFixed(4))}`)
@@ -2061,6 +2396,9 @@
             function loadFromURLIfPresent() {
                 if (!window.location || !window.location.search) return false;
                 const sp = new URLSearchParams(window.location.search);
+                if (sp.get('watch') === '1') {
+                    setWatchMode(true, false);
+                }
                 if (!sp.has('fx') && !sp.has('fy')) return false;
 
                 const customOpt = document.querySelector('#presets option[value="custom"]');
@@ -2092,6 +2430,8 @@
                     document.getElementById(btnId).setAttribute('aria-pressed', String(on));
                 };
                 setToggle('btnNullclines', 'showNullclines', sp.get('nc') === '1');
+                const watchNullBtn = document.getElementById('btnWatchNull');
+                if (watchNullBtn) watchNullBtn.setAttribute('aria-pressed', String(state.showNullclines));
                 setToggle('btnEigen', 'showEigen', sp.get('eg') === '1');
                 setToggle('btnEquilibria', 'showEquilibria', sp.get('eq') === '1');
 
@@ -2216,7 +2556,7 @@
                     const sb = state.pinch.bounds;
 
                     // Compute initial scale for sb
-                    const pad = 28;
+                    const pad = (state.watchMode || pWidth < 260) ? 10 : 28;
                     const innerW = Math.max(40, pWidth - pad * 1.6);
                     const innerH = Math.max(40, pHeight - pad * 1.5);
                     const xRange = sb.xmax - sb.xmin, yRange = sb.ymax - sb.ymin;
@@ -2376,6 +2716,138 @@
             bindToggle('btnNullclines', 'showNullclines');
             bindToggle('btnEigen', 'showEigen');
             bindToggle('btnEquilibria', 'showEquilibria');
+
+            /* =====================================================================
+               10. Smartwatch Mode ("Boilermaker Watch Ultra") Controls & Crown
+               ===================================================================== */
+            const presetOrder = ['saddle', 'duffing', 'vanderpol', 'pendulum', 'lotka', 'spiral'];
+            const presetTitles = {
+                saddle: 'Linear Saddle',
+                duffing: 'Duffing Osc',
+                vanderpol: 'Van der Pol',
+                pendulum: 'Pendulum',
+                lotka: 'Lotka-Volterra',
+                spiral: 'Stable Spiral'
+            };
+
+            function showWatchToast(text) {
+                const toast = document.getElementById('watchToast');
+                if (!toast) return;
+                toast.textContent = text;
+                toast.classList.add('is-visible');
+                if (state.watchToastTimer) clearTimeout(state.watchToastTimer);
+                state.watchToastTimer = setTimeout(() => {
+                    toast.classList.remove('is-visible');
+                }, 1300);
+            }
+
+            function setWatchMode(on, shouldRedraw = true) {
+                state.watchMode = on;
+                if (document.body && document.body.classList) {
+                    document.body.classList.toggle('watch-mode', on);
+                }
+                const btnW = document.getElementById('btnWatchMode');
+                if (btnW) btnW.setAttribute('aria-pressed', String(on));
+                const watchNullBtn = document.getElementById('btnWatchNull');
+                if (watchNullBtn) watchNullBtn.setAttribute('aria-pressed', String(state.showNullclines));
+                ttP.style.display = 'none';
+                ttTS.style.display = 'none';
+                if (on) {
+                    const curPreset = document.getElementById('presets').value;
+                    showWatchToast(presetTitles[curPreset] || 'Wrist Lab');
+                }
+                if (shouldRedraw) {
+                    redrawScene(false);
+                    scheduleURLSync();
+                }
+            }
+
+            function cycleWatchPreset() {
+                const sel = document.getElementById('presets');
+                const idx = presetOrder.indexOf(sel.value);
+                const nextKey = presetOrder[(idx + 1) % presetOrder.length];
+                sel.value = nextKey;
+                loadPreset();
+                showWatchToast(presetTitles[nextKey]);
+            }
+
+            function spinCrownBy(deltaPx) {
+                const crownEl = document.getElementById('watchCrown');
+                state.crownOffset = (state.crownOffset + deltaPx * 0.4) % 6;
+                if (crownEl && crownEl.style && crownEl.style.setProperty) {
+                    crownEl.style.setProperty('--crown-offset', `${state.crownOffset.toFixed(2)}px`);
+                }
+                const b = getBounds();
+                if (!b.valid) return;
+                const factor = Math.exp(Math.max(-0.25, Math.min(0.25, deltaPx * 0.008)));
+                zoomAroundPoint(factor, 0.5 * (b.xmin + b.xmax), 0.5 * (b.ymin + b.ymax), false);
+                const span = Number(document.getElementById('xmax').value) - Number(document.getElementById('xmin').value);
+                showWatchToast(`Span: ±${(span / 2).toFixed(1)}`);
+                if (state.wheelTimer) clearTimeout(state.wheelTimer);
+                state.wheelTimer = setTimeout(() => redrawScene(true), 160);
+            }
+
+            document.getElementById('btnWatchMode').addEventListener('click', () => setWatchMode(!state.watchMode));
+            document.getElementById('watchSideBtn').addEventListener('click', () => setWatchMode(false));
+            document.getElementById('btnWatchPreset').addEventListener('click', cycleWatchPreset);
+
+            document.getElementById('btnWatchNull').addEventListener('click', () => {
+                document.getElementById('btnNullclines').click();
+                document.getElementById('btnWatchNull').setAttribute('aria-pressed', String(state.showNullclines));
+                showWatchToast(state.showNullclines ? 'Nullclines On' : 'Nullclines Off');
+            });
+
+            document.getElementById('btnNullclines').addEventListener('click', () => {
+                document.getElementById('btnWatchNull').setAttribute('aria-pressed', String(state.showNullclines));
+            });
+
+            document.getElementById('btnWatchFlow').addEventListener('click', () => {
+                setFlowPlaying(!state.flowPlaying);
+                showWatchToast(state.flowPlaying ? 'Flow Active' : 'Flow Paused');
+            });
+
+            document.getElementById('btnWatchClear').addEventListener('click', () => {
+                document.getElementById('btnClear').click();
+                showWatchToast('Cleared');
+            });
+
+            const watchCrown = document.getElementById('watchCrown');
+            watchCrown.addEventListener('wheel', e => {
+                e.preventDefault();
+                spinCrownBy(e.deltaY * 0.35);
+            }, { passive: false });
+
+            watchCrown.addEventListener('pointerdown', e => {
+                state.crownDrag = { id: e.pointerId, lastY: e.clientY, moved: 0 };
+                if (watchCrown.setPointerCapture) {
+                    try { watchCrown.setPointerCapture(e.pointerId); } catch (_) {}
+                }
+            });
+
+            watchCrown.addEventListener('pointermove', e => {
+                if (!state.crownDrag || state.crownDrag.id !== e.pointerId) return;
+                const dy = e.clientY - state.crownDrag.lastY;
+                state.crownDrag.lastY = e.clientY;
+                state.crownDrag.moved += Math.abs(dy);
+                if (Math.abs(dy) > 0.5) spinCrownBy(dy * 1.8);
+            });
+
+            watchCrown.addEventListener('pointerup', e => {
+                if (!state.crownDrag || state.crownDrag.id !== e.pointerId) return;
+                const moved = state.crownDrag.moved;
+                state.crownDrag = null;
+                if (moved <= 5) {
+                    cycleWatchPreset();
+                } else {
+                    redrawScene(true);
+                }
+            });
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && state.watchMode) {
+                    setWatchMode(false);
+                }
+            });
 
             document.getElementById('btnExportCSV').addEventListener('click', () => {
                 const latest = state.trajectories[state.trajectories.length - 1];
